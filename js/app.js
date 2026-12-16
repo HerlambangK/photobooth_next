@@ -66,10 +66,20 @@ function sync() { chips.all.forEach(f => f()); $('#mute').textContent = 'Suara: 
 
 // ---------- galeri frame ----------
 const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting || e.target.firstChild.tagName === 'CANVAS') return; const L = LAYOUTS[S.layout]; e.target.firstChild.replaceWith(renderFrame(e.target.dataset.id, S.layout, samplePhotos(), L.H / L.W > 2 ? 150 : 230)); }), { rootMargin: '200px' });
-const galleries = $$('[data-gallery]').map(box => { const cats = el('div', { className: 'gcats' }), grid = el('div', { className: 'gal' }); box.append(cats, grid); const g = { grid, cats, cat: 'semua' }; for (const [k, n] of [['semua', 'Semua'], ...Object.entries(CATS)]) cats.append(el('button', { type: 'button', textContent: n, onclick: () => { g.cat = k; drawGallery(g); } })); return g; });
+const galleries = $$('[data-gallery]').map(box => {
+  const cats = el('div', { className: 'gcats' }), grid = el('div', { className: 'gal' });
+  box.append(cats, grid);
+  const g = { grid, cats, cat: 'semua' };
+  for (const [k, n] of [['semua', 'Semua'], ...Object.entries(CATS)]) {
+    const button = el('button', { type: 'button', textContent: n, onclick: () => { g.cat = k; drawGallery(g); } });
+    button.dataset.cat = k;
+    cats.append(button);
+  }
+  return g;
+});
 function drawGallery(g) { [...g.cats.children].forEach((b, i) => b.setAttribute('aria-pressed', ['semua', ...Object.keys(CATS)][i] === g.cat)); g.grid.textContent = ''; g.grid.scrollTop = 0; for (const t of THEMES) if (g.cat === 'semua' || t.cat === g.cat) { const b = el('button', { type: 'button', onclick: () => setTheme(t.id) }, el('i'), t.name); const L = LAYOUTS[S.layout]; b.firstChild.style.cssText = `display:block;width:100%;aspect-ratio:${L.W}/${L.H};max-height:210px;background:#f4e6ee;border-radius:6px`; b.dataset.id = t.id; b.setAttribute('aria-pressed', t.id === S.theme); g.grid.append(b); io.observe(b); } }
 const drawGalleries = () => galleries.forEach(drawGallery);
-function setTheme(id) { S.theme = id; keep(); if (!S.filterTouched) S.filter = themeById(id).mono ? 'bw' : 'asli'; sync(); if (!$('#decor').hidden) paint(); }
+function setTheme(id) { S.theme = id; keep(); if (!S.filterTouched) S.filter = themeById(id).mono ? 'bw' : 'asli'; sync(); if (!$('#decor').hidden) { drawFilters(); paint(); } }
 
 // ---------- sesi foto ----------
 let run = 0;
@@ -93,7 +103,18 @@ $('#retake').onclick = () => step('setup'); $('#toDecor').onclick = () => { S.st
 // ---------- menghias ----------
 const pics = () => S.picked.map(i => { const s = S.shots[i]; if (s.f !== S.filter) { s.f = S.filter; s.out = filtered(s.full, S.filter); } return s.out; });
 function paint() { const p = renderFrame(S.theme, S.layout, pics(), LAYOUTS[S.layout].W, S), o = $('#sheet'); o.width = p.width; o.height = p.height; o.getContext('2d').drawImage(p, 0, 0); $$('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.filter)); $('#stickers').style.width = $('#stickers').style.height = ''; }
-function drawFilters() { const src = el('canvas', { width: 200, height: 150 }); src.getContext('2d').drawImage(S.shots[S.picked[0]].full, 0, 0, 200, 150); $('#filters').replaceChildren(...Object.entries(FILTERS).map(([k, [n]]) => { const c = el('canvas', { width: 200, height: 150 }); c.getContext('2d').drawImage(filtered(src, k), 0, 0); const b = el('button', { type: 'button', onclick: () => { S.filter = k; S.filterTouched = true; paint(); } }, c, n); b.dataset.f = k; return b; })); }
+function drawFilters() {
+  const src = el('canvas', { width: 200, height: 150 });
+  src.getContext('2d').drawImage(S.shots[S.picked[0]].full, 0, 0, 200, 150);
+  const ihc = themeById(S.theme).cat === 'ihc';
+  $('#filters').replaceChildren(...Object.entries(FILTERS).map(([k, [n]]) => {
+    const photo = filtered(src, k);
+    const c = ihc ? renderFrame(S.theme, 'solo', [photo], 200) : photo;
+    const b = el('button', { type: 'button', onclick: () => { S.filter = k; S.filterTouched = true; paint(); } }, c, n);
+    b.dataset.f = k;
+    return b;
+  }));
+}
 $$('[data-tab]').forEach(b => b.onclick = () => { $$('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b)); $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab); });
 for (const k of ['caption', 'date']) { const i = $('#' + k); i.value = S[k]; let t; i.oninput = () => { S[k] = i.value; clearTimeout(t); t = setTimeout(paint, 120); }; }
 const stamp = (n, px) => { const c = el('canvas', { width: px, height: px }); doodle(c.getContext('2d'), n, px / 2, px / 2, px * .8, { sticker: true, _n: Math.max(256, px) }); return c; };

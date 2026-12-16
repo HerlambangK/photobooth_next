@@ -11,18 +11,8 @@ export const LAYOUTS = {
   solo: { name: 'Polaroid', W: 1200, H: 1500, cols: 1, rows: 1, top: 84, side: 84, gap: 0, foot: 306, u: 1.85 },
 };
 export const slots = id => LAYOUTS[id].cols * LAYOUTS[id].rows;
-// Preload official IHC logo assets (URL-encoded for spaces)
-const IHC_SRC = {
-  logoWhite: 'logo_IHC/LOGO%20IHC%20-%20WHITE.png',
-  logoPrime: 'logo_IHC/Asset%202@300x.png',
-};
-const IHC_IMG = {};
-const ihcReady = Object.entries(IHC_SRC).map(([k, src]) => new Promise(res => {
-  const im = new Image();
-  im.onload = () => { IHC_IMG[k] = im; res(); };
-  im.onerror = () => res();
-  im.src = src;
-}));
+const logoPrime = new Image();
+logoPrime.src = new URL('../logo_IHC/ihc_prime1.png', import.meta.url);
 const drawContain = (g, im, x, y, w, h) => {
   if (!im || !im.naturalWidth) return;
   const s = Math.min(w / im.naturalWidth, h / im.naturalHeight);
@@ -48,7 +38,7 @@ const drawSyringe = (g, x, y, s = 1, rot = -.4) => {
   q.fillStyle = '#9AD7E8'; q.fillRect(-8 * u, -6 * u, 16 * u, 22 * u);
   q.fillStyle = '#F7DDA2'; q.beginPath(); q.roundRect(-13 * u, -30 * u, 26 * u, 7 * u, 3 * u); q.fill(); q.stroke();
   q.beginPath(); q.moveTo(0, 18 * u); q.lineTo(0, 32 * u); q.stroke();
-  kawaiiFace(q, g.u, s * .85, -2 * u / g.u / s);
+  kawaiiFace(q, g.u, s * .85, -2 * u);
   q.restore();
 };
 const drawBandAid = (g, x, y, s = 1, rot = .25, col = '#F9C6D0') => {
@@ -79,7 +69,7 @@ const drawIVBag = (g, x, y, s = 1, rot = .08) => {
   q.beginPath(); q.roundRect(-15 * u, -22 * u, 30 * u, 40 * u, 8 * u); q.fill(); q.stroke();
   q.fillStyle = '#A8E0EA'; q.beginPath(); q.roundRect(-12 * u, -4 * u, 24 * u, 19 * u, 5 * u); q.fill();
   q.beginPath(); q.moveTo(0, 18 * u); q.quadraticCurveTo(8 * u, 32 * u, -2 * u, 44 * u); q.stroke();
-  kawaiiFace(q, g.u, s * .75, -2 * u / g.u / s);
+  kawaiiFace(q, g.u, s * .75, -2 * u);
   q.restore();
 };
 const drawHospital = (g, x, y, s = 1) => {
@@ -112,7 +102,7 @@ const drawDoctor = (g, x, y, s = 1, rot = 0) => {
   q.beginPath(); q.roundRect(-15 * u, 4 * u, 30 * u, 26 * u, 10 * u); q.fill(); q.stroke();
   q.fillStyle = '#FFE3D3'; q.beginPath(); q.arc(0, -8 * u, 15 * u, 0, TAU); q.fill(); q.stroke();
   q.fillStyle = '#172F50'; q.beginPath(); q.arc(0, -12 * u, 15 * u, Math.PI, TAU); q.fill();
-  kawaiiFace(q, g.u, s * .75, -6 * u / g.u / s);
+  kawaiiFace(q, g.u, s * .75, -6 * u);
   q.restore();
 };
 const drawHeartie = (g, x, y, s = 1, rot = 0) => {
@@ -124,7 +114,7 @@ const drawHeartie = (g, x, y, s = 1, rot = 0) => {
   q.bezierCurveTo(24 * u, -20 * u, 28 * u, 2 * u, 0, 18 * u); q.fill(); q.stroke();
   // Surgical cap
   q.fillStyle = '#A8D8CF'; q.beginPath(); q.ellipse(0, -20 * u, 14 * u, 7 * u, 0, Math.PI, TAU); q.fill(); q.stroke();
-  kawaiiFace(q, g.u, s * .8, -2 * u / g.u / s);
+  kawaiiFace(q, g.u, s * .8, -2 * u);
   q.restore();
 };
 const drawLungs = (g, x, y, s = 1, rot = 0) => {
@@ -134,7 +124,7 @@ const drawLungs = (g, x, y, s = 1, rot = 0) => {
   for (const d of [-1, 1]) {
     q.beginPath(); q.ellipse(d * 11 * u, 2 * u, 9 * u, 16 * u, d * .15, 0, TAU); q.fill(); q.stroke();
   }
-  kawaiiFace(q, g.u, s * .65, 2 * u / g.u / s);
+  kawaiiFace(q, g.u, s * .65, 2 * u);
   q.restore();
 };
 const drawBrain = (g, x, y, s = 1, rot = 0) => {
@@ -146,27 +136,6 @@ const drawBrain = (g, x, y, s = 1, rot = 0) => {
   q.beginPath(); q.arc(-5 * u, -2 * u, 4.5 * u, 0, TAU); q.arc(5 * u, -2 * u, 4.5 * u, 0, TAU); q.stroke();
   q.restore();
 };
-const bubble = (g, x, y, txt, bg = '#fff', fg = '#172F50', rot = 0) => {
-  const q = g.x;
-  q.save();
-  q.translate(x, y);
-  if (rot) q.rotate(rot);
-  q.font = `700 ${13 * g.u}px "Nunito", sans-serif`;
-  const tw = q.measureText(txt).width + 20 * g.u, th = 26 * g.u;
-  q.fillStyle = bg;
-  q.strokeStyle = fg;
-  q.lineWidth = 2 * g.u;
-  q.beginPath();
-  q.roundRect(-tw / 2, -th / 2, tw, th, 13 * g.u);
-  q.fill();
-  q.stroke();
-  q.fillStyle = fg;
-  q.textAlign = 'center';
-  q.textBaseline = 'middle';
-  q.fillText(txt, 0, 1 * g.u);
-  q.restore();
-};
-
 export const CATS = { ihc: 'IHC', tren: 'Tren 2026', klasik: 'Klasik', manis: 'Manis', hewan: 'Hewan', jajan: 'Jajanan', mimpi: 'Dunia Mimpi', retro: 'Retro & Y2K', musim: 'Musiman', polos: 'Polos' };
 
 // ---------- alat gambar ----------
@@ -243,225 +212,114 @@ const ularK = (g, x, y, h, col, d) => { const p = new Path2D(), n = 40; for (let
 
 // ---------- koleksi tema ----------
 const T = (id, name, cat, title, o) => ({ id, name, cat, title, win: round(16), ...o });
+// The logo and pulse sit above the first row, outside the photo crop.
+function ihcHeader(g, accent) {
+  const { W, u, L } = g, y = (L.top + ihcPad.top * u) / 2;
+  drawContain(g, logoPrime, W * .32, y - 43 * u, W * .36, 86 * u);
+  for (const dir of [-1, 1]) {
+    const p = new Path2D();
+    for (const [x, dy] of [[.04,0],[.12,0],[.14,-9],[.16,12],[.18,-24],[.20,7],[.22,0],[.31,0]])
+      p.lineTo((dir === 1 ? x : 1 - x) * W, y + dy * u);
+    stroke(g, p, accent, 3);
+  }
+}
+
+function ihcFooter(g, ink, accent, font = 'bulat') {
+  const { f, W } = g;
+  text(g, g.title, f.x, f.y + f.h * .39, 32, font, ink, { max: W * .83 });
+  const line = new Path2D();
+  line.moveTo(W * .36, f.y + f.h * .57);
+  line.lineTo(W * .64, f.y + f.h * .57);
+  stroke(g, line, accent, 2);
+  text(g, g.date || 'Indonesia Heart Center', f.x, f.y + f.h * .77, 18, 'mono', ink);
+}
+
+// Alternate the outer corners, keeping faces and the centre gutter clear.
+function medicalSticker(...icons) {
+  return (c, g, i) => {
+    const right = g.L.cols === 2 ? i % 2 : !(i % 2);
+    const x = right ? c.x + c.w - 9 * g.u : c.x + 9 * g.u;
+    const y = c.y + c.h - 10 * g.u;
+    const badge = ell(x, y, 39 * g.u);
+    paint(g, badge, '#fff');
+    stroke(g, badge, '#b9e0eb', 3);
+    icons[i % icons.length](g, x, y, 1.02);
+  };
+}
+
+const ihcPad = { top: 88, side: 9, gap: 10 };
+const cityIcon = (g, x, y) => drawHospital(g, x, y, .55);
+const ambulanceIcon = (g, x, y) => drawAmbulance(g, x, y, .65);
 export const THEMES = [
-  // ===== IHC & MEDIS (4 Immersive Illustrated Frames) =====
-  T('ihc', 'IHC Luxury Signature', 'ihc', 'Timeless Moments', {
-    pad: { top: 92, side: 18, gap: 16 },
-    bg: g => {
-      grad(g, '#10243D', '#172F50', '#0B1829');
-      const q = g.x;
-      q.save();
-      // Art-deco diamond lattice background pattern
-      q.strokeStyle = '#C6A568';
-      q.globalAlpha = .08;
-      q.lineWidth = 1.2 * g.u;
-      const step = 44 * g.u;
-      for (let y = 0; y < g.H + step; y += step) {
-        for (let x = 0; x < g.W + step; x += step) {
-          q.beginPath();
-          q.moveTo(x, y - step * .5);
-          q.lineTo(x + step * .5, y);
-          q.lineTo(x, y + step * .5);
-          q.lineTo(x - step * .5, y);
-          q.closePath();
-          q.stroke();
-        }
+  T('ihc', 'IHC Luxury Signature', 'ihc', 'Infinite Healing, Honoring Life', {
+    pad: ihcPad, win: round(24),
+    bg(g) {
+      const { W, H, u, L } = g;
+      grad(g, '#fffdf6', '#eee2c6');
+      const edge = new Path2D();
+      edge.roundRect(12*u, 12*u, W-24*u, H-24*u, 24*u);
+      stroke(g, edge, '#c19a50', 2);
+      ihcHeader(g, '#b28b46');
+      const navy = new Path2D();
+      const y = H - L.foot + 18*u;
+      navy.moveTo(0, y);
+      navy.bezierCurveTo(W*.32, y+34*u, W*.68, y-22*u, W, y+12*u);
+      navy.lineTo(W, H); navy.lineTo(0, H); navy.closePath();
+      paint(g, navy, '#102744');
+      stroke(g, navy, '#dbb66d', 5);
+    },
+    back: photoBack('#142f50', 8),
+    frame(c, g, p) {
+      stroke(g, p, '#eccb88', 4);
+      for (const sign of [-1, 1]) {
+        const x = sign < 0 ? c.x : c.x + c.w, y = sign < 0 ? c.y : c.y + c.h;
+        g.d('kilau', x, y, 42, { col: ['#ffe2a1'], ink: '#926732', line: 1 });
       }
-      // Double gold foil border & corner filigree
-      q.globalAlpha = .65;
-      q.lineWidth = 1.8 * g.u;
-      const m = 16 * g.u;
-      q.strokeRect(m, m, g.W - m * 2, g.H - m * 2);
-      q.globalAlpha = .3;
-      q.strokeRect(m + 6 * g.u, m + 6 * g.u, g.W - (m + 6 * g.u) * 2, g.H - (m + 6 * g.u) * 2);
-      q.restore();
-      drawContain(g, IHC_IMG.logoWhite, g.W * .26, 20 * g.u, g.W * .48, 56 * g.u, false);
     },
-    win: round(12),
-    back: (c, g, p) => {
-      const m = grow(c, 6 * g.u), o = new Path2D();
-      o.roundRect(m.x, m.y, m.w, m.h, 14 * g.u);
-      stroke(g, o, emas(g, m), 3);
-      paint(g, p, '#0E1C32');
-    },
-    frame: (c, g, p) => stroke(g, p, '#C6A568', 2),
-    over: (c, g, i) => {
-      const q = g.x;
-      q.save();
-      if (i === 0) {
-        // Art-deco crown & golden botanical leaves entering top corners
-        q.strokeStyle = '#F9E18A';
-        q.lineWidth = 2.4 * g.u;
-        q.beginPath();
-        q.moveTo(c.x + c.w * .28, c.y + 4 * g.u);
-        q.quadraticCurveTo(c.x + c.w * .5, c.y - 24 * g.u, c.x + c.w * .72, c.y + 4 * g.u);
-        q.stroke();
-        g.d('daun', c.x + 14 * g.u, c.y + 18 * g.u, 42, { col: ['#C6A568'], ink: '#F9E18A', line: 1.5, rot: -.5 });
-        g.d('daun', c.x + c.w - 14 * g.u, c.y + 18 * g.u, 42, { col: ['#C6A568'], ink: '#F9E18A', line: 1.5, rot: .5 });
-      } else if (i === 1) {
-        // Satin gold ribbon wrapping across the right edge into the photo
-        q.strokeStyle = emas(g, c);
-        q.lineWidth = 6 * g.u;
-        q.lineCap = 'round';
-        q.beginPath();
-        q.moveTo(c.x + c.w + 8 * g.u, c.y + c.h * .15);
-        q.bezierCurveTo(c.x + c.w - 28 * g.u, c.y + c.h * .35, c.x + c.w - 18 * g.u, c.y + c.h * .68, c.x + c.w + 8 * g.u, c.y + c.h * .85);
-        q.stroke();
-        g.d('kilau', c.x + 18 * g.u, c.y + 18 * g.u, 22, { col: ['#F9E18A'], line: 0 });
-      } else if (i === 2) {
-        // Ivory & gold botanical flower + pearl cluster on bottom-left corner
-        g.d('bunga', c.x + 20 * g.u, c.y + c.h - 16 * g.u, 52, { col: ['#F8F4E9', '#C6A568'], ink: '#C6A568', line: 1.5 });
-        for (const [px, py, pr] of [[44, -8, 5], [56, -14, 4], [10, -40, 4.5]]) {
-          paint(g, ell(c.x + px * g.u, c.y + c.h + py * g.u, pr * g.u), '#F8F4E9');
-        }
-      } else if (i === 3) {
-        // Luxury heart jewelry ornament connecting photo 4 to footer
-        g.d('hati', c.x + c.w - 22 * g.u, c.y + c.h - 14 * g.u, 46, { col: ['#C6A568'], ink: '#F9E18A', line: 2, rot: .15 });
-        g.d('kilau', c.x + 22 * g.u, c.y + c.h - 16 * g.u, 26, { col: ['#F9E18A'], line: 0 });
-      }
-      q.restore();
-    },
-    foot: g => {
-      const f = g.f, q = g.x;
-      // Warm Ivory badge for official IHC PRIME logo + emphasized tagline
-      q.save();
-      q.fillStyle = '#FAF8F3';
-      q.strokeStyle = '#C6A568';
-      q.lineWidth = 2 * g.u;
-      q.beginPath();
-      q.roundRect(g.W * .22, f.y + f.h * .04, g.W * .56, f.h * .42, 14 * g.u);
-      q.fill();
-      q.stroke();
-      q.restore();
-      drawContain(g, IHC_IMG.logoPrime, g.W * .26, f.y + f.h * .07, g.W * .48, f.h * .36);
-      text(g, 'Indonesia Heart Center', f.x, f.y + f.h * .64, 28, 'koran', '#F8F4E9', { weight: 700, max: g.W * .82 });
-      text(g, 'Infinite Healing-Honoring Life', f.x, f.y + f.h * .86, 17, 'koran', '#C6A568', { weight: 600, max: g.W * .80 });
-    }
+    foot: g => ihcFooter(g, '#fff8e6', '#dbb66d', 'koran'),
   }),
   T('ihc-prime', 'IHC Medical World', 'ihc', 'Little Moments, Big Care', {
-    pad: { top: 44, side: 14, gap: 14 },
-    bg: g => {
-      grad(g, '#E8F5FC', '#FFFFFF', '#DDF1FA');
-      for (const [cx, cy, s] of [[.15, .04, 48], [.85, .05, 42], [.12, .52, 36], [.88, .48, 40]]) {
-        g.d('awan', g.W * cx, g.H * cy, s, { col: ['#FFFFFF'], ink: '#B8DFF2', line: 1.5 });
-      }
+    pad: ihcPad, win: round(44),
+    bg(g) {
+      grad(g, '#f5fcff', '#a5e0fa', '#dbf8ec');
+      ihcHeader(g, '#3c9fc4');
+      for (let i = 0; i < 9; i++)
+        g.d('awan', i % 2 ? 0 : g.W, (i+1)*g.H/11, 106, { col: ['#fff'], line: 0 });
+      drawHospital(g, g.W*.10, g.H-42*g.u, .92);
+      drawAmbulance(g, g.W*.90, g.H-40*g.u, .93);
     },
-    win: round(22),
-    back: (c, g, p) => {
-      const m = grow(c, 7 * g.u), o = new Path2D();
-      o.roundRect(m.x, m.y, m.w, m.h, 25 * g.u);
-      stroke(g, o, '#579DBD', 3);
-      paint(g, p, '#FFFFFF');
-    },
-    frame: border('#7DBCB0', 2.2),
-    over: (c, g, i) => {
-      if (i === 0) {
-        const q = g.x;
-        q.save();
-        q.fillStyle = '#579DBD';
-        q.beginPath();
-        q.roundRect(c.x + c.w * .2, c.y - 18 * g.u, c.w * .6, 26 * g.u, 12 * g.u);
-        q.fill();
-        q.restore();
-        text(g, 'IHC HOSPITAL', c.x + c.w * .5, c.y - 5 * g.u, 13, 'bulat', '#FFFFFF');
-        drawDoctor(g, c.x + 14 * g.u, c.y + 34 * g.u, 1.25, -.08);
-      } else if (i === 1) {
-        drawDoctor(g, c.x + c.w - 14 * g.u, c.y + c.h - 26 * g.u, 1.3, .08);
-      } else if (i === 2) {
-        g.d('hati', c.x + c.w - 18 * g.u, c.y + 18 * g.u, 36, { col: ['#F48A94'], ink: '#fff', line: 2 });
-        drawHospital(g, c.x + 42 * g.u, c.y + c.h - 14 * g.u, .75);
-      } else if (i === 3) {
-        drawAmbulance(g, c.x + c.w - 42 * g.u, c.y + c.h - 12 * g.u, 1.1);
-      }
-    },
-    foot: g => {
-      const f = g.f;
-      drawContain(g, IHC_IMG.logoPrime, g.W * .26, f.y + f.h * .04, g.W * .48, f.h * .44);
-      text(g, 'Little Moments, Big Care', f.x, f.y + f.h * .66, 26, 'bulat', '#172F50', { max: g.W * .84 });
-      text(g, 'Indonesia Heart Center · Infinite Healing-Honoring Life', f.x, f.y + f.h * .88, 14, 'koran', '#579DBD', { weight: 600, max: g.W * .84 });
-    }
+    back: photoBack('#fff', 10), frame: border('#399ac6', 4),
+    over: medicalSticker(cityIcon, ambulanceIcon, drawHeartie),
+    foot: g => ihcFooter(g, '#143965', '#399ac6'),
   }),
   T('medis-pulse', 'IHC Medical Kit', 'ihc', 'A Little Dose of Happiness', {
-    pad: { top: 28, side: 14, gap: 14 },
-    bg: g => {
-      grad(g, '#FFF2F5', '#FFFDF8', '#F2ECFA');
-      for (let i = 0; i < 18; i++) {
-        g.d('kilau', g.r() * g.W, g.r() * g.H, 10 + g.r() * 14, { col: ['#F7DDA2', '#C9DDF5', '#D8C8F1'][i % 3], line: 0, alpha: .65 });
-      }
+    pad: ihcPad, win: round(28),
+    bg(g) {
+      gingham(g, '#fff9ef', '#ffd4cd', 36);
+      ihcHeader(g, '#d85a60');
+      drawBandAid(g, g.W*.10, g.H-46*g.u, 1.35, -.45);
+      drawPill(g, g.W*.90, g.H-46*g.u, 1.45);
     },
-    win: round(26),
-    back: (c, g, p, i) => {
-      const col = ['#C9DDF5', '#D8C8F1', '#F7DDA2', '#F8C8D4'][i % 4];
-      const m = grow(c, 8 * g.u), o = new Path2D();
-      o.roundRect(m.x, m.y, m.w, m.h, 30 * g.u);
-      paint(g, o, col);
-      paint(g, p, '#FFFDF8');
+    back: photoBack('#fff', 12),
+    frame(c, g, p) {
+      g.x.setLineDash([9*g.u, 6*g.u]);
+      stroke(g, p, '#d45665', 4);
     },
-    frame: border('#FFFFFF', 3),
-    over: (c, g, i) => {
-      if (i === 0) {
-        drawSyringe(g, c.x + 16 * g.u, c.y + 24 * g.u, 1.2, -.45);
-        g.d('bintang', c.x + c.w - 16 * g.u, c.y + 18 * g.u, 32, { col: ['#F7DDA2'], ink: '#D6B45C', line: 1.5 });
-      } else if (i === 1) {
-        drawBandAid(g, c.x + c.w - 18 * g.u, c.y + c.h - 14 * g.u, 1.15, -.25, '#F9C6D0');
-        drawPill(g, c.x + 16 * g.u, c.y + c.h * .4, 1.15, .5, '#C9DDF5', '#FFFDF8');
-      } else if (i === 2) {
-        drawIVBag(g, c.x + c.w - 14 * g.u, c.y + 26 * g.u, 1.15, .1);
-        drawPill(g, c.x + 22 * g.u, c.y + c.h - 14 * g.u, 1.2, -.4, '#F7DDA2', '#FFFDF8');
-      } else if (i === 3) {
-        drawBandAid(g, c.x + c.w - 24 * g.u, c.y + c.h - 16 * g.u, 1.2, .18, '#D8C8F1');
-        bubble(g, c.x + 62 * g.u, c.y + c.h - 14 * g.u, 'Stay cute!', '#FFF2F5', '#E06C7A', -.08);
-      }
-    },
-    foot: g => {
-      const f = g.f;
-      drawContain(g, IHC_IMG.logoPrime, g.W * .26, f.y + f.h * .04, g.W * .48, f.h * .44);
-      text(g, 'A Little Dose of Happiness', f.x, f.y + f.h * .66, 25, 'bulat', '#4A2340', { max: g.W * .84 });
-      text(g, 'Indonesia Heart Center · Infinite Healing-Honoring Life', f.x, f.y + f.h * .88, 14, 'koran', '#579DBD', { weight: 600, max: g.W * .84 });
-    }
+    over: medicalSticker(drawBandAid, drawPill, drawIVBag, drawSyringe),
+    foot: g => ihcFooter(g, '#882e46', '#d45665'),
   }),
-  T('dokter-care', 'IHC Little Surgeons', 'ihc', 'Little Surgeons — Made with Heart', {
-    pad: { top: 30, side: 14, gap: 14 },
-    bg: g => {
-      grad(g, '#E1F4E9', '#FFF5E5', '#E1F4E9');
-      const q = g.x;
-      q.save();
-      q.strokeStyle = '#A8D8CF';
-      q.lineWidth = 3 * g.u;
-      q.setLineDash([8 * g.u, 8 * g.u]);
-      q.strokeRect(14 * g.u, 14 * g.u, g.W - 28 * g.u, g.H - 28 * g.u);
-      q.restore();
+  T('dokter-care', 'IHC Little Surgeons', 'ihc', 'Made with Heart', {
+    pad: ihcPad, win: round(56),
+    bg(g) {
+      grad(g, '#edfff9', '#88dace', '#e3fff6');
+      dots(g, '#fff', 28, 3, .7);
+      ihcHeader(g, '#20897e');
+      drawDoctor(g, g.W*.11, g.H-70*g.u, 1.95, -.14);
+      drawHeartie(g, g.W*.89, g.H-68*g.u, 1.65, .14);
     },
-    win: round(24),
-    back: (c, g, p) => {
-      const m = grow(c, 7 * g.u), o = new Path2D();
-      o.roundRect(m.x, m.y, m.w, m.h, 28 * g.u);
-      stroke(g, o, '#A8D8CF', 3.5);
-      paint(g, p, '#FFFFFF');
-    },
-    frame: border('#F4A6AE', 2.5),
-    over: (c, g, i) => {
-      if (i === 0) {
-        drawHeartie(g, c.x + 18 * g.u, c.y + c.h - 24 * g.u, 1.25, -.06);
-        bubble(g, c.x + c.w - 68 * g.u, c.y + 18 * g.u, 'Heart team!', '#FFF5E5', '#172F50', .06);
-      } else if (i === 1) {
-        drawLungs(g, c.x + 16 * g.u, c.y + c.h * .4, 1.2, -.08);
-        bubble(g, c.x + c.w - 76 * g.u, c.y + c.h - 14 * g.u, "You're my heartbeat!", '#FFF2F5', '#E06C7A', -.05);
-      } else if (i === 2) {
-        drawBrain(g, c.x + 22 * g.u, c.y + c.h - 18 * g.u, 1.2, .05);
-        bubble(g, c.x + c.w - 64 * g.u, c.y + 18 * g.u, 'Stay healthy!', '#E1F4E9', '#172F50', .05);
-      } else if (i === 3) {
-        drawHeartie(g, c.x + c.w * .32, c.y + c.h - 16 * g.u, 1.1, -.05);
-        drawLungs(g, c.x + c.w * .52, c.y + c.h - 16 * g.u, 1.05, .04);
-        drawBrain(g, c.x + c.w * .72, c.y + c.h - 14 * g.u, 1.05, .06);
-      }
-    },
-    foot: g => {
-      const f = g.f;
-      drawContain(g, IHC_IMG.logoPrime, g.W * .26, f.y + f.h * .04, g.W * .48, f.h * .44);
-      text(g, 'Little Surgeons — Made with Heart', f.x, f.y + f.h * .66, 22, 'bulat', '#172F50', { max: g.W * .86 });
-      text(g, 'Indonesia Heart Center · Infinite Healing-Honoring Life', f.x, f.y + f.h * .88, 14, 'koran', '#E06C7A', { weight: 600, max: g.W * .84 });
-    }
+    back: photoBack('#137e79', 10), frame: border('#fff', 8),
+    over: medicalSticker(drawDoctor, drawHeartie, drawLungs, drawBrain),
+    foot: g => ihcFooter(g, '#10545c', '#20897e', 'gemuk'),
   }),
   T('jeli', 'Jeli Kenyal', 'tren', 'gummy love', { pad: { side: 10, gap: 12 }, bg: g => { grad(g, '#ffd3ec', '#dccfff', '#bfeaff'); for (let i = 0; i < 26; i++) jeli(g, ell(g.r() * g.W, g.r() * g.H, (12 + g.r() * 34) * g.u, (12 + g.r() * 30) * g.u, g.r() * 3), ['#ff7fb8', '#9f8bff', '#62c9f5', '#ffd35c'][i % 4], .3, 3); }, win: round(46), back: (c, g, p, i) => { const k = ['#ff6fae', '#8f7bff', '#4dbdf0', '#ffb52e', '#4fcf9a', '#ff8560'][i % 6], q = g.x, o = new Path2D(), m = grow(c, 17 * g.u); o.roundRect(m.x, m.y, m.w, m.h, 60 * g.u); shadow(g, () => { q.globalAlpha = .9; paint(g, o, k); }, k + '90', 16, 7); q.globalAlpha = 1; const t = new Path2D(); t.roundRect(m.x + 6 * g.u, m.y + 5 * g.u, m.w - 12 * g.u, m.h - 12 * g.u, 54 * g.u); stroke(g, t, '#ffffff70', 4); const s = new Path2D(); s.moveTo(m.x + 46 * g.u, m.y + 8 * g.u); s.lineTo(m.x + m.w * .4, m.y + 8 * g.u); q.lineCap = 'round'; stroke(g, s, '#ffffffe0', 7); paint(g, p, '#fff'); }, over: (c, g, i) => { const x = i % 2 ? c.x + 20 * g.u : c.x + c.w - 20 * g.u; g.d(i % 2 ? 'bintang' : 'hati', x, c.y + c.h - 12 * g.u, 92, { col: [['#ff5fa5', '#ffc93f', '#7f6bff', '#35b8ee'][i % 4]], ink: '#ffffffb0', line: 5, rot: i % 2 ? -.2 : .2 }); g.d('kilau', x + (i % 2 ? 46 : -46) * g.u, c.y + c.h - 40 * g.u, 22, { col: ['#fff'], line: 0 }); }, foot: g => foot('gemuk', 64, '#ff4f9d', { line: '#ffffff', lw: 18, max: .76, dc: '#7a55c8' })(g) }),
   T('es', 'Biru Es', 'tren', 'cool blue', { pad: { top: 20 }, bg: g => { grad(g, '#f3fbff', '#cbe7fb', '#92c4ee'); motif(g, 'kristal', 34, 96, { col: ['#ffffff'], line: 0, alpha: .75 }); for (let i = 0; i < 70; i++) paint(g, ell(g.r() * g.W, g.r() * g.H, (1.5 + g.r() * 4) * g.u), '#ffffffc0'); }, win: round(26), back: photoBack('#f7fdff', 10), frame: border('#8fc3ea', 2.5), over: (c, g, i) => { const p = new Path2D(), n = Math.round(c.w / (30 * g.u)), s = c.w / n, y = c.y - 10 * g.u; p.moveTo(c.x, y); for (let k = 0; k < n; k++) { const h = (14 + g.r() * 30) * g.u * (Math.abs(k - n / 2) / n + .5); p.quadraticCurveTo(c.x + (k + .3) * s, y + h * .4, c.x + (k + .5) * s, y + h); p.quadraticCurveTo(c.x + (k + .7) * s, y + h * .4, c.x + (k + 1) * s, y + 6 * g.u); } p.lineTo(c.x + c.w, y); const q = g.x.createLinearGradient(0, y, 0, y + 44 * g.u); q.addColorStop(0, '#fff'); q.addColorStop(1, '#bfe4ffd0'); paint(g, p, q); perch(c, g, i, i % 2 ? 'penguin' : 'pita', i % 2 ? 78 : 74, { ink: '#3d6fa5', col: i % 2 ? [] : ['#bfe0ff', '#86bdf0'], line: 2.2 }); }, foot: foot('skrip', 84, '#2f6aa8', { max: .7, y: .42, dc: '#4f86bd' }) }),
@@ -590,4 +448,4 @@ export function samplePhotos() {
   const S = [['kucing', '#ffe0ec', 'beruang'], ['kelinci', '#dcecff', 'anakAyam'], ['beruang', '#fff2c9', 'kodok'], ['hantu', '#e3f5dc', 'kucing'], ['anakAyam', '#eee0ff', 'kelinci'], ['kodok', '#ffe6d5', 'penguin']];
   return samples = S.map(([a, col, b], i) => { const c = document.createElement('canvas'); c.width = 480; c.height = 400; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 480, 400); x.fillStyle = '#ffffff80'; for (let k = 0; k < 12; k++) { x.beginPath(); x.arc((k * 137) % 480, (k * 91) % 400, 12, 0, TAU); x.fill(); } doodle(x, a, 165, 232 + (i % 2) * 12, 215, { rot: -.07 }); doodle(x, b, 322, 250 - (i % 2) * 14, 195, { rot: .09 }); return c; });
 }
-export const fontsReady = () => Promise.allSettled([...Object.entries(FONT).map(([k, f]) => document.fonts.load(`${WEIGHT[k]} 40px ${f}`)), document.fonts.load('400 20px "Space Mono"'), document.fonts.load('400 20px "Playfair Display"'), ...ihcReady]);
+export const fontsReady = () => Promise.allSettled([...Object.entries(FONT).map(([k, f]) => document.fonts.load(`${WEIGHT[k]} 40px ${f}`)), document.fonts.load('400 20px "Space Mono"'), document.fonts.load('400 20px "Playfair Display"'), logoPrime.decode()]);
