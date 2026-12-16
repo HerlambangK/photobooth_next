@@ -7,14 +7,14 @@
 <meta name="theme-color" content="#0E1C32">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><path d='M0 38C-50 4-44-34-21-34-8-34 0-23 0-17 0-23 8-34 21-34 44-34 50 4 0 38Z' fill='%23ff5d73' stroke='%234a2340' stroke-width='6'/></svg>">
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=ihc2">
-<script type="module" src="js/app.js?v=ihc2"></script>
+<link rel="stylesheet" href="css/style.css?v=ihc3">
+<script type="module" src="js/app.js?v=ihc3"></script>
 </head>
 <body data-screen="home">
 <header>
-  <button class="logo" data-go="home" aria-label="IHC PRIME, kembali ke beranda">
-    <img src="logo_IHC/ihc_prime1.png" width="1488" height="751" fetchpriority="high" alt="IHC PRIME — Indonesia Heart Center">
-    <span hidden>IHC PRIME</span>
+  <button class="logo" data-go="home" aria-label="IHC, kembali ke beranda">
+    <img src="logo_IHC/ihc_prime_logo.png" width="694" height="418" fetchpriority="high" alt="IHC — Indonesia Heart Center">
+    <span hidden>IHC</span>
   </button>
   <nav aria-label="Menu utama">
     <button data-go="booth">Photobooth</button>
@@ -41,6 +41,7 @@
         <div class="cabin"><div class="valance" aria-hidden="true"></div><div class="slot" id="slotBooth"></div></div>
         <div class="row center"><button class="big red" id="shoot">Mulai foto</button></div>
         <p class="hint" id="shootHint"></p>
+        <p id="poseHint" hidden></p>
       </div>
       <div class="panel">
         <h2>Pilih gaya fotomu</h2>

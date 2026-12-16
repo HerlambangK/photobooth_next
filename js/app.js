@@ -77,18 +77,35 @@ function sync() { chips.all.forEach(f => f()); $('#mute').textContent = 'Suara: 
 const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting || e.target.firstChild.tagName === 'CANVAS') return; const L = LAYOUTS[S.layout]; e.target.firstChild.replaceWith(renderFrame(e.target.dataset.id, S.layout, samplePhotos(), L.H / L.W > 2 ? 150 : 230)); }), { rootMargin: '200px' });
 const galleries = $$('[data-gallery]').map(box => {
   const cats = el('div', { className: 'gcats' }), grid = el('div', { className: 'gal' });
-  box.append(cats, grid);
+  const guide = el('details', { className: 'service-guide', hidden: true });
+  box.append(cats, guide, grid);
   const g = { grid, cats, cat: 'semua' };
   for (const [k, n] of [['semua', 'Semua'], ...Object.entries(CATS)]) {
     const button = el('button', { type: 'button', textContent: n, onclick: () => { g.cat = k; drawGallery(g); } });
     button.dataset.cat = k;
+    if (k === 'ihc') {
+      button.replaceChildren(el('img', { src: 'logo_IHC/ihc_prime1.png', alt: 'IHC PRIME' }));
+    }
     cats.append(button);
   }
   return g;
 });
 function drawGallery(g) { [...g.cats.children].forEach((b, i) => b.setAttribute('aria-pressed', ['semua', ...Object.keys(CATS)][i] === g.cat)); g.grid.textContent = ''; g.grid.scrollTop = 0; for (const t of THEMES) if (g.cat === 'semua' || t.cat === g.cat) { const b = el('button', { type: 'button', onclick: () => setTheme(t.id) }, el('i'), t.name); const L = LAYOUTS[S.layout]; b.firstChild.style.cssText = `display:block;width:100%;aspect-ratio:${L.W}/${L.H};max-height:210px;background:#f4e6ee;border-radius:6px`; b.dataset.id = t.id; b.setAttribute('aria-pressed', t.id === S.theme); g.grid.append(b); io.observe(b); } }
 const drawGalleries = () => galleries.forEach(drawGallery);
-function setTheme(id) { S.theme = id; keep(); if (!S.filterTouched) S.filter = themeById(id).mono ? 'bw' : 'asli'; sync(); if (!$('#decor').hidden) { drawFilters(); paint(); } }
+function setTheme(id) {
+  const theme = themeById(id);
+  const hint = $('#poseHint');
+  hint.hidden = !theme.pose;
+  hint.textContent = theme.pose || '';
+  for (const guide of $$('.service-guide')) {
+    guide.hidden = !theme.services;
+    guide.open = false;
+    if (theme.services) {
+      guide.replaceChildren(el('summary', {}, theme.subtitle),
+        ...theme.services.map(([name, description]) => el('p', {}, el('strong', {}, name), ' — ', description)));
+    }
+  }
+  S.theme = id; keep(); if (!S.filterTouched) S.filter = themeById(id).mono ? 'bw' : 'asli'; sync(); if (!$('#decor').hidden) { drawFilters(); paint(); } }
 
 // ---------- sesi foto ----------
 let run = 0;

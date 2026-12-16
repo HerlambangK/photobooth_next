@@ -19,6 +19,7 @@ function ihcImage(file) {
 const logoPrime = ihcImage('ihc_prime1.png');
 const ribbon = ihcImage('ihc_prime2.png');
 const art = ihcImage('illustrations.svg');
+const props = ihcImage('services.svg');
 const drawContain = (g, im, x, y, w, h) => {
   if (!im || !im.naturalWidth) return;
   const s = Math.min(w / im.naturalWidth, h / im.naturalHeight);
@@ -125,20 +126,20 @@ function ihcLogo(g, dark = false) {
 }
 
 // The three rows of illustrations.svg each contain four square drawings.
-function sticker(g, index, x, y, size, rotation = 0) {
-  if (!art.naturalWidth) return;
-  const q = g.x, tile = art.naturalWidth / 4, w = size * g.u;
+function sticker(g, index, x, y, size, rotation = 0, sheet = art) {
+  if (!sheet.naturalWidth) return;
+  const q = g.x, tile = sheet.naturalWidth / 4, w = size * g.u;
   q.save();
   q.translate(x, y);
   q.rotate(rotation);
-  shadow(g, () => q.drawImage(art, index % 4 * tile, Math.floor(index / 4) * tile,
+  shadow(g, () => q.drawImage(sheet, index % 4 * tile, Math.floor(index / 4) * tile,
     tile, tile, -w / 2, -w / 2, w, w), '#20325b42', 5, 5);
   q.restore();
 }
 
 function cornerArt(first, accent) {
   return (c, g, i) => {
-    const right = i % 2 === (g.L.cols === 2 ? 1 : 0);
+    const right = outerSign(g, i) < 0;
     const x = right ? c.x + c.w : c.x, y = c.y + c.h, sign = right ? -1 : 1;
     const size = Math.min(126, c.w / g.u * .30, c.h / g.u * .34);
     sticker(g, first + i % 4, x + sign * 8*g.u, y - size * .29*g.u, size, -sign * .14);
@@ -193,6 +194,97 @@ function laurel(g, x, y, scale) {
     q.restore();
   }
   q.restore();
+}
+
+// Branded editions. The service descriptions stay in the picker, the names print on the photo.
+function paired(g, left, right, size = 105) {
+  for (const [name, x, rot] of [[left, .138, -.22], [right, .862, .22]])
+    g.d(name, g.W*x, logoHeight(g)/2, size, { rot, ink: '#383356', line: 3 });
+}
+
+function petals(g, x, y, size) {
+  const u = size * g.u;
+  for (let i = 0; i < 5; i++) {
+    const a = i*TAU/5;
+    const petal = ell(x+Math.cos(a)*u*.48, y+Math.sin(a)*u*.48, .53*u, .30*u, a);
+    paint(g, petal, i%2 ? '#fff5ea' : '#ffd2ce');
+    stroke(g, petal, '#ce8577', 1.5);
+  }
+  paint(g, ell(x,y,.22*u), '#e2a343');
+}
+
+function outerSign(g, i) {
+  return i%2 === (g.L.cols === 2 ? 0 : 1) ? 1 : -1;
+}
+
+function floralCorner(c, g, i) {
+  const d = outerSign(g, i), x = d === 1 ? c.x : c.x+c.w, y = c.y+c.h;
+  for (const a of [.18, .55, 1.2])
+    paint(g, ell(x+d*Math.cos(a)*54*g.u, y-Math.sin(a)*54*g.u, 31*g.u, 10*g.u, -a*d), '#6c9a85');
+  petals(g, x+d*52*g.u, y-6*g.u, 26);
+  petals(g, x, y-18*g.u, 44);
+  g.d('kilau', x+d*44*g.u, y-58*g.u, 30, { col: ['#f2bc54'], line: 0 });
+}
+
+function luxuryFoot(g, ink) {
+  const { f } = g;
+  text(g, g.title, f.x, f.y+f.h*.36, 62, 'skrip', ink);
+  text(g, g.date || 'Indonesia Heart Center', f.x, f.y+f.h*.76, 18, 'mono', ink);
+}
+
+function pulse(g, y) {
+  const p = new Path2D();
+  for (const [x, dy] of [[0,0],[.22,0],[.29,-7],[.35,5],[.42,-25],[.49,14],[.54,0],[.68,0],[.72,-9],[.78,0],[1,0]])
+    p.lineTo(x*g.W, y+dy*g.u);
+  stroke(g, p, gold(g), 3);
+}
+
+function serviceTheme(id, name, title, config) {
+  const { services, icons, colors, background, dark, radius, accent, ink } = config;
+  const labels = services.map(([brand]) => brand);
+  const lines = labels.length > 3 ? [labels.slice(0,3), labels.slice(3)] : [labels];
+  return T(id, name, 'ihc', title, {
+    services, pose: config.pose, subtitle: config.subtitle,
+    pad: { ...ihcPad, foot: 56 }, win: round(radius),
+    bg(g) {
+      grad(g, ...colors);
+      background(g);
+      ihcLogo(g, dark);
+      sticker(g, icons[0], g.W*.123, logoHeight(g)/2, 108, -.16, props);
+      if (id === 'ihc-family') {
+        g.d('smiley', g.W*.87, logoHeight(g)/2, 98, { ink: '#a74a4e', rot: .16 });
+        g.d('kilau', g.W*.92, logoHeight(g)*.28, 41, { col: ['#fff'], ink: '#e29234' });
+      } else sticker(g, icons[1], g.W*.877, logoHeight(g)/2, 108, .16, props);
+    },
+    back: photoBack(accent, 10),
+    frame(c, g, p) {
+      stroke(g, p, '#ffffff', 5);
+      if (id === 'ihc-scan') {
+        const scan = new Path2D();
+        scan.moveTo(c.x+18*g.u, c.y+10*g.u);
+        scan.lineTo(c.x+c.w-18*g.u, c.y+10*g.u);
+        shadow(g, () => stroke(g, scan, '#faffff', 4), '#00baff', 11, 0);
+      }
+    },
+    over(c, g, i) {
+      if (id === 'ihc-family' && i%2 === 0) floralCorner(c, g, i);
+      else {
+        const x = outerSign(g, i) > 0 ? c.x+7*g.u : c.x+c.w-7*g.u;
+        sticker(g, icons[(i+2)%icons.length], x, c.y+c.h-27*g.u, 104, i%2 ? -.2 : .2, props);
+      }
+    },
+    foot(g) {
+      const { f, u, W } = g;
+      const sign = new Path2D();
+      sign.roundRect(.07*W, f.y+.135*f.h, W*.86, f.h*.33, 24*u);
+      paint(g, sign, dark ? '#6b122e' : '#ffffffed');
+      stroke(g, sign, accent, 3);
+      text(g, g.title, f.x, f.y+.30*f.h, 36, 'bulat', ink, { max: W*.79 });
+      lines.forEach((names, i) => text(g, names.join('  ·  '), f.x,
+        f.y+f.h*(.62+i*.14), 21, 'bulat', ink, { max: W*.91 }));
+      text(g, g.date || 'Indonesia Heart Center', f.x, f.y+f.h*(lines.length===2 ? .91 : .84), 16, 'mono', ink);
+    },
+  });
 }
 
 export const THEMES = [
@@ -306,6 +398,116 @@ export const THEMES = [
       candyFooter(g, '#116363', '#13726d');
       sticker(g, 10, g.W*.123, g.H-65*g.u, 133, -.12);
       sticker(g, 11, g.W*.877, g.H-65*g.u, 133, .12);
+    },
+  }),
+  T('ihc-emerald', 'IHC Emerald Royale', 'ihc', 'Everlasting Grace', {
+    pad: ihcPad, win: round(8),
+    bg(g) {
+      grad(g, '#042d32', '#116457', '#031d29');
+      const { W, H, u } = g;
+      for (const x of [0, W]) {
+        for (let y = 0; y <= H; y += 94*u) {
+          for (let n = 1; n <= 5; n++)
+            stroke(g, ell(x, y, 12*n*u, 18*n*u), '#ffd77d88', 1.4);
+        }
+      }
+      ihcLogo(g, true);
+    },
+    back: photoBack('#062b31', 12),
+    frame(c, g, p) {
+      stroke(g, p, gold(g), 6);
+      stroke(g, round(10)(grow(c,10*g.u),g), gold(g), 2);
+      for (const x of [c.x,c.x+c.w]) for (const y of [c.y,c.y+c.h])
+        g.d('kilau', x, y, 44, { col: ['#ffe797'], ink: '#9d702c', line: 2 });
+    },
+    foot: g => luxuryFoot(g, '#ffe9af'),
+  }),
+  T('ihc-pearl', 'IHC Rose Pearl', 'ihc', 'Bloom with Grace', {
+    pad: ihcPad, win: round(70),
+    bg(g) {
+      grad(g, '#fffbef', '#f4c8c4', '#fff1e6');
+      dots(g, '#fff', 28, 3, .7);
+      ihcLogo(g);
+      for (const x of [.12,.88]) petals(g, x*g.W, logoHeight(g)/2, 44);
+    },
+    back: photoBack('#fffdf4', 12), frame: border('#b47a53', 4),
+    over: floralCorner, foot: g => luxuryFoot(g, '#813e4b'),
+  }),
+  T('ihc-orbit', 'IHC Cosmic Buddies', 'ihc', 'Over the Moon!', {
+    pad: ihcPad, win: round(50),
+    bg(g) {
+      grad(g, '#252359', '#7457c4', '#352167');
+      dots(g, '#fff6b7', 38, 2.5, .7);
+      ihcLogo(g, true);
+      paired(g, 'planet', 'ufo', 116);
+    },
+    back: photoBack('#d6cbff', 10), frame: candyFrame('#7743cb'),
+    over(c,g,i) {
+      perch(c,g,i,['bulan','planet','bintang','ufo'][i%4],110,{ink:'#39325e',line:3});
+      g.d('kilau', i%2 ? c.x+c.w : c.x, c.y, 48, {col:['#ffeb89'],line:0});
+    },
+    foot: g => candyFooter(g, '#633ba9', '#6d47b6'),
+  }),
+  T('ihc-berry', 'IHC Berry Picnic', 'ihc', 'Berry Happy!', {
+    pad: ihcPad, win: round(42),
+    bg(g) {
+      gingham(g,'#fff8da','#ffb59e',30);
+      ihcLogo(g);
+      paired(g,'kelinci','beruang');
+    },
+    back: photoBack('#fffef6',12), frame: candyFrame('#cf4748',true),
+    over(c,g,i) {
+      perch(c,g,i,['stroberi','beruang','ceri','kelinci'][i%4],106,{ink:'#733339',line:3});
+      g.d('daisy', i%2 ? c.x+c.w : c.x, c.y, 60, {ink:'#a46741',line:2});
+    },
+    foot: g => candyFooter(g,'#ad273d','#b83444'),
+  }),
+  serviceTheme('ihc-scan','Cek & Deteksi Dini','Checked & Ready!',{
+    subtitle: 'Pencegahan & Diagnostik Presisi',
+    services: [['ESHAVARA','Skrining kesehatan eksekutif'],['IMAVEA','Radiologi dan pencitraan presisi dengan CT Scan 512 Slice, MRI 3 Tesla, dan USG 4D']],
+    pose: 'Tegakkan bahu, silangkan lengan, lalu tatap kamera dengan percaya diri.',
+    icons: [0,1,2,3], colors: ['#ffffff','#9adeff','#eefaff'], ink: '#134e84', accent: '#309ad7', radius: 16,
+    background(g) {
+      const { W, H, u } = g;
+      g.x.fillStyle='#ffffff99';
+      for (let y=0; y<H; y+=24*u) g.x.fillRect(0,y,W,2*u);
+      for (const x of [0,W]) for (let n=1;n<=5;n++)
+        stroke(g,ell(x,H/2,n*40*u),'#39a8ee88',2);
+    },
+  }),
+  serviceTheme('ihc-vital','Jantung & Organ Vital','Heart to Heart',{
+    subtitle: 'Pusat Keunggulan & Penanganan Kritis',
+    services: [['AMERTA','Jantung, pembuluh darah & kardiometabolik'],['NEUVARA','Saraf, stroke & protokol golden period'],['EASYVARA','Paru & pernapasan'],['MARVENS','Saluran cerna, hati & endoskopi'],['AMETHYST','Ginjal, saluran kemih & kesehatan pria']],
+    pose: 'Bentuk simbol hati dengan kedua tangan di depan dada dan tersenyumlah ke kamera.',
+    icons: [4,5,6,7], colors: ['#67152c','#cb3646','#67152c'], dark: true, ink: '#fff3cf', accent: '#ffce75', radius: 44,
+    background(g) {
+      for (let y=165*g.u; y<g.f.y; y+=112*g.u) pulse(g,y);
+      pulse(g,g.f.y+21*g.u);
+    },
+  }),
+  serviceTheme('ihc-active','Gerak Aktif & Pancaindra','Move, See, Hear!',{
+    subtitle: 'Mobilitas, Penglihatan & THT',
+    services: [['ORTEVA','Tulang, sendi, tulang belakang & kedokteran olahraga'],['NETRAVARA','Kesehatan mata modern'],['ENSOVARA','THT, pendengaran & bedah kepala-leher']],
+    pose: 'Angkat tangan seperti juara atau lompat kecil dengan ekspresi ceria.',
+    icons: [8,9,10], colors: ['#ecfff9','#54e4bf','#e5ffac'], ink: '#064f59', accent: '#087978', radius: 32,
+    background(g) {
+      for (let y=250*g.u;y<g.f.y;y+=96*g.u) {
+        const path = new Path2D();
+        path.moveTo(0,y); path.lineTo(g.W,y-74*g.u);
+        stroke(g,path,'#ffffff88',13);
+        stroke(g,ell(g.W*.04,y,44*g.u),'#19879b77',3);
+      }
+    },
+  }),
+  serviceTheme('ihc-family','Keluarga, Kulit & Senyum','Healthy Family, Glowing Smile',{
+    subtitle: 'Kesehatan Keluarga & Estetika',
+    services: [['VIDYA','Kesehatan wanita, kebidanan & tumbuh kembang anak'],['DEVARA','Kesehatan kulit, laser medis & peremajaan kulit'],['GRECTAVARA','Kesehatan gigi spesialistik & estetika senyum']],
+    pose: 'Rapatkan bahu bersama pasangan, sahabat, atau keluarga dan tunjukkan senyum terlebar.',
+    icons: [11], colors: ['#fff7db','#ffba96','#fff0cc'], ink: '#813648', accent: '#dd785f', radius: 56,
+    background(g) {
+      for (let i=0;i<36;i++)
+        paint(g,ell(g.r()*g.W,g.r()*g.H,(6+g.r()*32)*g.u),'#fffbe685');
+      for (const x of [.08,.92]) petals(g,g.W*x,g.H-46*g.u,32);
     },
   }),
   T('jeli', 'Jeli Kenyal', 'tren', 'gummy love', { pad: { side: 10, gap: 12 }, bg: g => { grad(g, '#ffd3ec', '#dccfff', '#bfeaff'); for (let i = 0; i < 26; i++) jeli(g, ell(g.r() * g.W, g.r() * g.H, (12 + g.r() * 34) * g.u, (12 + g.r() * 30) * g.u, g.r() * 3), ['#ff7fb8', '#9f8bff', '#62c9f5', '#ffd35c'][i % 4], .3, 3); }, win: round(46), back: (c, g, p, i) => { const k = ['#ff6fae', '#8f7bff', '#4dbdf0', '#ffb52e', '#4fcf9a', '#ff8560'][i % 6], q = g.x, o = new Path2D(), m = grow(c, 17 * g.u); o.roundRect(m.x, m.y, m.w, m.h, 60 * g.u); shadow(g, () => { q.globalAlpha = .9; paint(g, o, k); }, k + '90', 16, 7); q.globalAlpha = 1; const t = new Path2D(); t.roundRect(m.x + 6 * g.u, m.y + 5 * g.u, m.w - 12 * g.u, m.h - 12 * g.u, 54 * g.u); stroke(g, t, '#ffffff70', 4); const s = new Path2D(); s.moveTo(m.x + 46 * g.u, m.y + 8 * g.u); s.lineTo(m.x + m.w * .4, m.y + 8 * g.u); q.lineCap = 'round'; stroke(g, s, '#ffffffe0', 7); paint(g, p, '#fff'); }, over: (c, g, i) => { const x = i % 2 ? c.x + 20 * g.u : c.x + c.w - 20 * g.u; g.d(i % 2 ? 'bintang' : 'hati', x, c.y + c.h - 12 * g.u, 92, { col: [['#ff5fa5', '#ffc93f', '#7f6bff', '#35b8ee'][i % 4]], ink: '#ffffffb0', line: 5, rot: i % 2 ? -.2 : .2 }); g.d('kilau', x + (i % 2 ? 46 : -46) * g.u, c.y + c.h - 40 * g.u, 22, { col: ['#fff'], line: 0 }); }, foot: g => foot('gemuk', 64, '#ff4f9d', { line: '#ffffff', lw: 18, max: .76, dc: '#7a55c8' })(g) }),
@@ -435,4 +637,4 @@ export function samplePhotos() {
   const S = [['kucing', '#ffe0ec', 'beruang'], ['kelinci', '#dcecff', 'anakAyam'], ['beruang', '#fff2c9', 'kodok'], ['hantu', '#e3f5dc', 'kucing'], ['anakAyam', '#eee0ff', 'kelinci'], ['kodok', '#ffe6d5', 'penguin']];
   return samples = S.map(([a, col, b], i) => { const c = document.createElement('canvas'); c.width = 480; c.height = 400; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 480, 400); x.fillStyle = '#ffffff80'; for (let k = 0; k < 12; k++) { x.beginPath(); x.arc((k * 137) % 480, (k * 91) % 400, 12, 0, TAU); x.fill(); } doodle(x, a, 165, 232 + (i % 2) * 12, 215, { rot: -.07 }); doodle(x, b, 322, 250 - (i % 2) * 14, 195, { rot: .09 }); return c; });
 }
-export const fontsReady = () => Promise.allSettled([...Object.entries(FONT).map(([k, f]) => document.fonts.load(`${WEIGHT[k]} 40px ${f}`)), document.fonts.load('400 20px "Space Mono"'), document.fonts.load('400 20px "Playfair Display"'), logoPrime.decode(), ribbon.decode(), art.decode()]);
+export const fontsReady = () => Promise.allSettled([...Object.entries(FONT).map(([k, f]) => document.fonts.load(`${WEIGHT[k]} 40px ${f}`)), document.fonts.load('400 20px "Space Mono"'), document.fonts.load('400 20px "Playfair Display"'), logoPrime.decode(), ribbon.decode(), art.decode(), props.decode()]);
