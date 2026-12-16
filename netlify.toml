@@ -1,0 +1,3 @@
+[build]
+  command = "mkdir -p dist && cp -R index.html css js logo_IHC vendor ihc-signature-frame.png dist/"
+  publish = "dist"

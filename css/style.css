@@ -12,7 +12,9 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--butter)}
 textarea{font:700 .95rem/1.5 "Space Mono",monospace;color:inherit;resize:vertical;margin-top:.3rem}input,textarea{width:100%;background:#fff;border:var(--line);border-radius:14px;padding:.6rem .9rem}input::placeholder{color:#866a7e;font-weight:400}
 label{display:block;font-weight:700}label input{margin-top:.3rem}.inline{display:flex;gap:.5rem;align-items:center}.inline input{flex:1;min-width:0}
 header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem clamp(1rem,3vw,2.4rem)}
-.logo{background:rgba(250,248,243,.95);border:1.5px solid rgba(214,180,92,.55);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.22);padding:6px 14px;display:flex;align-items:center}.logo:hover{background:#FAF8F3}.logo img{height:38px;width:auto;display:block}
+.logo{background:rgba(250,248,243,.95);border:1.5px solid rgba(214,180,92,.55);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.22);padding:6px 14px;display:flex;align-items:center}.logo:hover{background:#FAF8F3}.logo img{width:clamp(88px,12vw,124px);height:auto;display:block}
+.logo span{color:#175795;font-weight:900;font-size:1.05rem}
+@media(max-width:400px){header .logo{padding:5px 8px}}
 #home .hero h1{color:#172F50}#home .hero>p{color:#2E4A6E}#home .hero .note{color:#3686B1}
 nav{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}nav button{padding:.35rem .9rem;font-size:.95rem}
 .screen{display:none;padding:.4rem clamp(1rem,3vw,2.4rem) 3rem}

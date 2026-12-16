@@ -11,131 +11,21 @@ export const LAYOUTS = {
   solo: { name: 'Polaroid', W: 1200, H: 1500, cols: 1, rows: 1, top: 84, side: 84, gap: 0, foot: 306, u: 1.85 },
 };
 export const slots = id => LAYOUTS[id].cols * LAYOUTS[id].rows;
-const logoPrime = new Image();
-logoPrime.src = new URL('../logo_IHC/ihc_prime1.png', import.meta.url);
+function ihcImage(file) {
+  const image = new Image();
+  image.src = new URL('../logo_IHC/' + file, import.meta.url);
+  return image;
+}
+const logoPrime = ihcImage('ihc_prime1.png');
+const ribbon = ihcImage('ihc_prime2.png');
+const art = ihcImage('illustrations.svg');
 const drawContain = (g, im, x, y, w, h) => {
   if (!im || !im.naturalWidth) return;
   const s = Math.min(w / im.naturalWidth, h / im.naturalHeight);
   const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
   g.x.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 };
-// Custom Canvas 2D kawaii & medical vector illustration helpers
-const kawaiiFace = (q, u, s, y = 0) => {
-  q.fillStyle = '#3A2334';
-  q.beginPath(); q.arc(-5 * u * s, y, 1.8 * u * s, 0, TAU); q.arc(5 * u * s, y, 1.8 * u * s, 0, TAU); q.fill();
-  q.fillStyle = '#FF9EB5';
-  q.beginPath(); q.ellipse(-8 * u * s, y + 3 * u * s, 2.6 * u * s, 1.5 * u * s, 0, 0, TAU); q.ellipse(8 * u * s, y + 3 * u * s, 2.6 * u * s, 1.5 * u * s, 0, 0, TAU); q.fill();
-  q.strokeStyle = '#3A2334'; q.lineWidth = 1.4 * u * s; q.lineCap = 'round';
-  q.beginPath(); q.arc(0, y + 1.5 * u * s, 3 * u * s, .15 * Math.PI, .85 * Math.PI); q.stroke();
-};
-const drawSyringe = (g, x, y, s = 1, rot = -.4) => {
-  const q = g.x, u = g.u * s;
-  q.save(); q.translate(x, y); q.rotate(rot);
-  q.strokeStyle = '#FFFFFF'; q.lineWidth = 5 * u; q.lineJoin = 'round';
-  q.beginPath(); q.roundRect(-10 * u, -24 * u, 20 * u, 42 * u, 6 * u); q.stroke();
-  q.fillStyle = '#C9DDF5'; q.strokeStyle = '#4A6FA5'; q.lineWidth = 2 * u;
-  q.beginPath(); q.roundRect(-10 * u, -24 * u, 20 * u, 42 * u, 6 * u); q.fill(); q.stroke();
-  q.fillStyle = '#9AD7E8'; q.fillRect(-8 * u, -6 * u, 16 * u, 22 * u);
-  q.fillStyle = '#F7DDA2'; q.beginPath(); q.roundRect(-13 * u, -30 * u, 26 * u, 7 * u, 3 * u); q.fill(); q.stroke();
-  q.beginPath(); q.moveTo(0, 18 * u); q.lineTo(0, 32 * u); q.stroke();
-  kawaiiFace(q, g.u, s * .85, -2 * u);
-  q.restore();
-};
-const drawBandAid = (g, x, y, s = 1, rot = .25, col = '#F9C6D0') => {
-  const q = g.x, u = g.u * s;
-  q.save(); q.translate(x, y); q.rotate(rot);
-  q.fillStyle = col; q.strokeStyle = '#FFFFFF'; q.lineWidth = 4 * u;
-  q.beginPath(); q.roundRect(-24 * u, -11 * u, 48 * u, 22 * u, 11 * u); q.stroke();
-  q.strokeStyle = '#B86B7B'; q.lineWidth = 2 * u; q.fill(); q.stroke();
-  q.fillStyle = '#FFF5F7'; q.beginPath(); q.roundRect(-11 * u, -8 * u, 22 * u, 16 * u, 4 * u); q.fill();
-  kawaiiFace(q, g.u, s * .7, 0);
-  q.restore();
-};
-const drawPill = (g, x, y, s = 1, rot = .5, c1 = '#F4A6AE', c2 = '#FFFDF8') => {
-  const q = g.x, u = g.u * s;
-  q.save(); q.translate(x, y); q.rotate(rot);
-  q.strokeStyle = '#FFFFFF'; q.lineWidth = 4 * u;
-  q.beginPath(); q.roundRect(-16 * u, -8 * u, 32 * u, 16 * u, 8 * u); q.stroke();
-  q.fillStyle = c1; q.beginPath(); q.roundRect(-16 * u, -8 * u, 16 * u, 16 * u, [8 * u, 0, 0, 8 * u]); q.fill();
-  q.fillStyle = c2; q.beginPath(); q.roundRect(0, -8 * u, 16 * u, 16 * u, [0, 8 * u, 8 * u, 0]); q.fill();
-  q.strokeStyle = '#5A4A60'; q.lineWidth = 1.8 * u;
-  q.beginPath(); q.roundRect(-16 * u, -8 * u, 32 * u, 16 * u, 8 * u); q.stroke();
-  q.restore();
-};
-const drawIVBag = (g, x, y, s = 1, rot = .08) => {
-  const q = g.x, u = g.u * s;
-  q.save(); q.translate(x, y); q.rotate(rot);
-  q.fillStyle = '#E8F5FC'; q.strokeStyle = '#579DBD'; q.lineWidth = 2.2 * u;
-  q.beginPath(); q.roundRect(-15 * u, -22 * u, 30 * u, 40 * u, 8 * u); q.fill(); q.stroke();
-  q.fillStyle = '#A8E0EA'; q.beginPath(); q.roundRect(-12 * u, -4 * u, 24 * u, 19 * u, 5 * u); q.fill();
-  q.beginPath(); q.moveTo(0, 18 * u); q.quadraticCurveTo(8 * u, 32 * u, -2 * u, 44 * u); q.stroke();
-  kawaiiFace(q, g.u, s * .75, -2 * u);
-  q.restore();
-};
-const drawHospital = (g, x, y, s = 1) => {
-  const q = g.x, u = g.u * s;
-  q.save(); q.translate(x, y);
-  q.fillStyle = '#FFFFFF'; q.strokeStyle = '#579DBD'; q.lineWidth = 2.5 * u;
-  q.beginPath(); q.roundRect(-52 * u, -28 * u, 104 * u, 56 * u, 10 * u); q.fill(); q.stroke();
-  q.fillStyle = '#7DBCB0'; q.beginPath(); q.roundRect(-56 * u, -34 * u, 112 * u, 12 * u, 6 * u); q.fill(); q.stroke();
-  q.fillStyle = '#F21D24'; q.fillRect(-4 * u, -28 * u, 8 * u, 18 * u); q.fillRect(-9 * u, -23 * u, 18 * u, 8 * u);
-  q.fillStyle = '#CBEAF7';
-  for (const wx of [-36, -18, 18, 36]) { q.beginPath(); q.roundRect(wx * u - 5 * u, -6 * u, 10 * u, 12 * u, 3 * u); q.fill(); }
-  q.fillStyle = '#579DBD'; q.beginPath(); q.roundRect(-10 * u, 6 * u, 20 * u, 22 * u, [6 * u, 6 * u, 0, 0]); q.fill();
-  q.restore();
-};
-const drawAmbulance = (g, x, y, s = 1) => {
-  const q = g.x, u = g.u * s;
-  q.save(); q.translate(x, y);
-  q.fillStyle = '#FFFFFF'; q.strokeStyle = '#172F50'; q.lineWidth = 2.2 * u;
-  q.beginPath(); q.roundRect(-30 * u, -16 * u, 52 * u, 28 * u, 8 * u); q.fill(); q.stroke();
-  q.fillStyle = '#579DBD'; q.fillRect(-30 * u, 0, 52 * u, 5 * u);
-  q.fillStyle = '#F21D24'; q.beginPath(); q.roundRect(-6 * u, -22 * u, 10 * u, 6 * u, 3 * u); q.fill();
-  q.fillRect(-16 * u, -11 * u, 4 * u, 10 * u); q.fillRect(-19 * u, -8 * u, 10 * u, 4 * u);
-  q.fillStyle = '#172F50'; q.beginPath(); q.arc(-16 * u, 14 * u, 6 * u, 0, TAU); q.arc(10 * u, 14 * u, 6 * u, 0, TAU); q.fill();
-  q.restore();
-};
-const drawDoctor = (g, x, y, s = 1, rot = 0) => {
-  const q = g.x, u = g.u * s;
-  q.save(); q.translate(x, y); q.rotate(rot);
-  q.fillStyle = '#7DBCB0'; q.strokeStyle = '#172F50'; q.lineWidth = 2 * u;
-  q.beginPath(); q.roundRect(-15 * u, 4 * u, 30 * u, 26 * u, 10 * u); q.fill(); q.stroke();
-  q.fillStyle = '#FFE3D3'; q.beginPath(); q.arc(0, -8 * u, 15 * u, 0, TAU); q.fill(); q.stroke();
-  q.fillStyle = '#172F50'; q.beginPath(); q.arc(0, -12 * u, 15 * u, Math.PI, TAU); q.fill();
-  kawaiiFace(q, g.u, s * .75, -6 * u);
-  q.restore();
-};
-const drawHeartie = (g, x, y, s = 1, rot = 0) => {
-  const q = g.x, u = g.u * s;
-  q.save(); q.translate(x, y); q.rotate(rot);
-  q.fillStyle = '#F48A94'; q.strokeStyle = '#8E2A3B'; q.lineWidth = 2.4 * u;
-  q.beginPath(); q.moveTo(0, 18 * u); q.bezierCurveTo(-28 * u, 2 * u, -24 * u, -20 * u, -10 * u, -20 * u);
-  q.bezierCurveTo(-2 * u, -20 * u, 0, -12 * u, 0, -10 * u); q.bezierCurveTo(0, -12 * u, 2 * u, -20 * u, 10 * u, -20 * u);
-  q.bezierCurveTo(24 * u, -20 * u, 28 * u, 2 * u, 0, 18 * u); q.fill(); q.stroke();
-  // Surgical cap
-  q.fillStyle = '#A8D8CF'; q.beginPath(); q.ellipse(0, -20 * u, 14 * u, 7 * u, 0, Math.PI, TAU); q.fill(); q.stroke();
-  kawaiiFace(q, g.u, s * .8, -2 * u);
-  q.restore();
-};
-const drawLungs = (g, x, y, s = 1, rot = 0) => {
-  const q = g.x, u = g.u * s;
-  q.save(); q.translate(x, y); q.rotate(rot);
-  q.fillStyle = '#F8B4BC'; q.strokeStyle = '#9E4757'; q.lineWidth = 2.2 * u;
-  for (const d of [-1, 1]) {
-    q.beginPath(); q.ellipse(d * 11 * u, 2 * u, 9 * u, 16 * u, d * .15, 0, TAU); q.fill(); q.stroke();
-  }
-  kawaiiFace(q, g.u, s * .65, 2 * u);
-  q.restore();
-};
-const drawBrain = (g, x, y, s = 1, rot = 0) => {
-  const q = g.x, u = g.u * s;
-  q.save(); q.translate(x, y); q.rotate(rot);
-  q.fillStyle = '#FAD2DC'; q.strokeStyle = '#7A4960'; q.lineWidth = 2.2 * u;
-  q.beginPath(); q.ellipse(0, 0, 20 * u, 15 * u, 0, 0, TAU); q.fill(); q.stroke();
-  q.strokeStyle = '#172F50'; q.lineWidth = 1.8 * u;
-  q.beginPath(); q.arc(-5 * u, -2 * u, 4.5 * u, 0, TAU); q.arc(5 * u, -2 * u, 4.5 * u, 0, TAU); q.stroke();
-  q.restore();
-};
+
 export const CATS = { ihc: 'IHC', tren: 'Tren 2026', klasik: 'Klasik', manis: 'Manis', hewan: 'Hewan', jajan: 'Jajanan', mimpi: 'Dunia Mimpi', retro: 'Retro & Y2K', musim: 'Musiman', polos: 'Polos' };
 
 // ---------- alat gambar ----------
@@ -212,114 +102,211 @@ const ularK = (g, x, y, h, col, d) => { const p = new Path2D(), n = 40; for (let
 
 // ---------- koleksi tema ----------
 const T = (id, name, cat, title, o) => ({ id, name, cat, title, win: round(16), ...o });
-// The logo and pulse sit above the first row, outside the photo crop.
-function ihcHeader(g, accent) {
-  const { W, u, L } = g, y = (L.top + ihcPad.top * u) / 2;
-  drawContain(g, logoPrime, W * .32, y - 43 * u, W * .36, 86 * u);
-  for (const dir of [-1, 1]) {
-    const p = new Path2D();
-    for (const [x, dy] of [[.04,0],[.12,0],[.14,-9],[.16,12],[.18,-24],[.20,7],[.22,0],[.31,0]])
-      p.lineTo((dir === 1 ? x : 1 - x) * W, y + dy * u);
-    stroke(g, p, accent, 3);
+// IHC artwork uses the same drawing units for gallery, PNG and video.
+const ihcPad = { top: 112, side: 12, gap: 22, foot: 16 };
+const logoHeight = g => g.L.top + ihcPad.top * g.u;
+
+function ihcLogo(g, dark = false) {
+  const y = logoHeight(g) / 2, u = g.u;
+  if ((dark || !logoPrime.naturalWidth) && ribbon.naturalWidth) {
+    drawContain(g, ribbon, g.W / 2 - 184*u, y - 80*u, 368*u, 160*u);
+    return;
+  }
+  if (logoPrime.naturalWidth) {
+    if (dark) {
+      const plaque = new Path2D();
+      plaque.roundRect(g.W / 2 - 132*u, y - 65*u, 264*u, 130*u, 24*u);
+      paint(g, plaque, '#fff');
+    }
+    drawContain(g, logoPrime, g.W / 2 - 112*u, y - 56*u, 224*u, 112*u);
+  } else {
+    text(g, 'IHC PRIME', g.W / 2, y, 36, 'bulat', dark ? '#fff' : '#225593');
   }
 }
 
-function ihcFooter(g, ink, accent, font = 'bulat') {
-  const { f, W } = g;
-  text(g, g.title, f.x, f.y + f.h * .39, 32, font, ink, { max: W * .83 });
-  const line = new Path2D();
-  line.moveTo(W * .36, f.y + f.h * .57);
-  line.lineTo(W * .64, f.y + f.h * .57);
-  stroke(g, line, accent, 2);
-  text(g, g.date || 'Indonesia Heart Center', f.x, f.y + f.h * .77, 18, 'mono', ink);
+// The three rows of illustrations.svg each contain four square drawings.
+function sticker(g, index, x, y, size, rotation = 0) {
+  if (!art.naturalWidth) return;
+  const q = g.x, tile = art.naturalWidth / 4, w = size * g.u;
+  q.save();
+  q.translate(x, y);
+  q.rotate(rotation);
+  shadow(g, () => q.drawImage(art, index % 4 * tile, Math.floor(index / 4) * tile,
+    tile, tile, -w / 2, -w / 2, w, w), '#20325b42', 5, 5);
+  q.restore();
 }
 
-// Alternate the outer corners, keeping faces and the centre gutter clear.
-function medicalSticker(...icons) {
+function cornerArt(first, accent) {
   return (c, g, i) => {
-    const right = g.L.cols === 2 ? i % 2 : !(i % 2);
-    const x = right ? c.x + c.w - 9 * g.u : c.x + 9 * g.u;
-    const y = c.y + c.h - 10 * g.u;
-    const badge = ell(x, y, 39 * g.u);
-    paint(g, badge, '#fff');
-    stroke(g, badge, '#b9e0eb', 3);
-    icons[i % icons.length](g, x, y, 1.02);
+    const right = i % 2 === (g.L.cols === 2 ? 1 : 0);
+    const x = right ? c.x + c.w : c.x, y = c.y + c.h, sign = right ? -1 : 1;
+    const size = Math.min(126, c.w / g.u * .30, c.h / g.u * .34);
+    sticker(g, first + i % 4, x + sign * 8*g.u, y - size * .29*g.u, size, -sign * .14);
+    g.d('kilau', x + sign * size * .65*g.u, y - 14*g.u, 33, { col: ['#ffe477'], ink: accent, line: 2 });
+    g.d('hati', x + sign * 5*g.u, c.y + 8*g.u, 43, { col: [accent], ink: '#fff', line: 4, rot: sign * .24 });
   };
 }
 
-const ihcPad = { top: 88, side: 9, gap: 10 };
-const cityIcon = (g, x, y) => drawHospital(g, x, y, .55);
-const ambulanceIcon = (g, x, y) => drawAmbulance(g, x, y, .65);
+const kitArt = cornerArt(4, '#ed5379');
+
+function candyFrame(color, dashed = false) {
+  return (c, g, p) => {
+    stroke(g, p, '#fff', 14);
+    if (dashed) g.x.setLineDash([10*g.u, 8*g.u]);
+    stroke(g, p, color, 3);
+  };
+}
+
+function candyFooter(g, ink, color) {
+  const { f, W, u } = g;
+  text(g, g.title, f.x, f.y + f.h * .35, 44, 'gemuk', ink, { line: '#fff', lw: 12, max: W * .72 });
+  const label = g.date || 'Indonesia Heart Center';
+  const w = (g.date ? 168 : 285)*u, y = f.y + f.h * .75;
+  const tag = new Path2D();
+  tag.roundRect(f.x - w/2, y - 19*u, w, 38*u, 19*u);
+  paint(g, tag, color);
+  text(g, label, f.x, y, 20, 'bulat', '#fff', { max: w - 24*u });
+}
+
+function gold(g) {
+  const gradient = g.x.createLinearGradient(0, 0, g.W, 0);
+  ['#b77f40', '#ffefb9', '#c79248', '#ffe5a0', '#bd8743'].forEach((color, i) => gradient.addColorStop(i/4, color));
+  return gradient;
+}
+
+// A pair of curved, gilded sprigs for each corner of the dark frame.
+function laurel(g, x, y, scale) {
+  const q = g.x;
+  q.save();
+  q.translate(x, y);
+  q.scale(g.u * scale, g.u * scale);
+  q.strokeStyle = '#f7cf80';
+  q.lineWidth = 2;
+  q.stroke(new Path2D('M0 0 Q8 -54 83 -76'));
+  for (let i = 0; i < 5; i++) {
+    const t = .14 + i * .18;
+    q.save();
+    q.translate(16*t + 67*t*t, -108*t + 32*t*t);
+    q.rotate(Math.atan2(-108 + 64*t, 16 + 134*t));
+    q.fillStyle = i % 2 ? '#d4a656' : '#fff0b5';
+    q.fill(new Path2D('M0 0Q0 -13 16 -19Q15 -6 0 0M0 0Q11 -1 19 11Q5 13 0 0'));
+    q.restore();
+  }
+  q.restore();
+}
+
 export const THEMES = [
   T('ihc', 'IHC Luxury Signature', 'ihc', 'Infinite Healing, Honoring Life', {
-    pad: ihcPad, win: round(24),
+    pad: ihcPad, win: round(26),
     bg(g) {
-      const { W, H, u, L } = g;
-      grad(g, '#fffdf6', '#eee2c6');
+      const { W, H, u } = g;
+      grad(g, '#08182e', '#204a70', '#0a1931');
       const edge = new Path2D();
-      edge.roundRect(12*u, 12*u, W-24*u, H-24*u, 24*u);
-      stroke(g, edge, '#c19a50', 2);
-      ihcHeader(g, '#b28b46');
-      const navy = new Path2D();
-      const y = H - L.foot + 18*u;
-      navy.moveTo(0, y);
-      navy.bezierCurveTo(W*.32, y+34*u, W*.68, y-22*u, W, y+12*u);
-      navy.lineTo(W, H); navy.lineTo(0, H); navy.closePath();
-      paint(g, navy, '#102744');
-      stroke(g, navy, '#dbb66d', 5);
+      edge.roundRect(14*u, 14*u, W-28*u, H-28*u, 39*u);
+      stroke(g, edge, gold(g), 2);
+      for (let i = 0; i < 14; i++) {
+        const wave = new Path2D(), y = (20+i*11)*u;
+        wave.moveTo(0, y);
+        wave.bezierCurveTo(.44*W, y + .32*H, .54*W, H - y - .29*H, W, H-y);
+        stroke(g, wave, '#eed69842', 1.6);
+      }
+      for (let i = 0; i < 80; i++)
+        paint(g, ell(g.r()*W, g.r()*H, u*(1+g.r()*2)), '#ffe4a599');
+      ihcLogo(g, true);
+      for (const x of [W*.11, W*.89])
+        g.d('kilau', x, logoHeight(g)/2, 54, { col: ['#ffdf92'], line: 0 });
     },
-    back: photoBack('#142f50', 8),
+    back: photoBack('#08172e', 12),
     frame(c, g, p) {
-      stroke(g, p, '#eccb88', 4);
-      for (const sign of [-1, 1]) {
-        const x = sign < 0 ? c.x : c.x + c.w, y = sign < 0 ? c.y : c.y + c.h;
-        g.d('kilau', x, y, 42, { col: ['#ffe2a1'], ink: '#926732', line: 1 });
+      stroke(g, round(34)(grow(c, 9*g.u), g), gold(g), 3);
+      stroke(g, p, '#ffebbd', 5);
+      const s = Math.min(1, c.w/g.u/420);
+      laurel(g, c.x - 18*g.u, c.y + c.h + 14*g.u, s);
+      g.x.translate(c.x + c.w + 18*g.u, c.y - 14*g.u);
+      g.x.rotate(Math.PI);
+      laurel(g, 0, 0, s);
+    },
+    foot(g) {
+      const { f, W, u } = g;
+      text(g, g.title, f.x, f.y + f.h*.4, 49, 'skrip', '#ffedbf', { max: W*.86 });
+      const y = f.y + f.h*.73;
+      text(g, g.date || 'Indonesia Heart Center', f.x, y, 18, 'mono', '#fff7e6');
+      for (const sign of [-1,1]) {
+        const rule = new Path2D();
+        rule.moveTo(f.x + sign*W*.24, y);
+        rule.lineTo(f.x + sign*W*.36, y);
+        stroke(g, rule, gold(g), 2);
+        g.d('kilau', f.x + sign*W*.38, y, 24, { col: ['#ffe4a6'], line: 0 });
       }
     },
-    foot: g => ihcFooter(g, '#fff8e6', '#dbb66d', 'koran'),
   }),
   T('ihc-prime', 'IHC Medical World', 'ihc', 'Little Moments, Big Care', {
-    pad: ihcPad, win: round(44),
+    pad: ihcPad, win: round(54),
     bg(g) {
-      grad(g, '#f5fcff', '#a5e0fa', '#dbf8ec');
-      ihcHeader(g, '#3c9fc4');
-      for (let i = 0; i < 9; i++)
-        g.d('awan', i % 2 ? 0 : g.W, (i+1)*g.H/11, 106, { col: ['#fff'], line: 0 });
-      drawHospital(g, g.W*.10, g.H-42*g.u, .92);
-      drawAmbulance(g, g.W*.90, g.H-40*g.u, .93);
+      grad(g, '#e8faff', '#78c9fd', '#b1eaff');
+      for (let i = 0; i < 12; i++)
+        g.d('awan', i % 2 ? 0 : g.W, (i+1)*g.H/13, 140, { col: ['#fff'], line: 0 });
+      ihcLogo(g);
+      sticker(g, 2, g.W*.125, logoHeight(g)/2, 119, -.18);
+      sticker(g, 3, g.W*.86, logoHeight(g)/2, 138, .12);
     },
-    back: photoBack('#fff', 10), frame: border('#399ac6', 4),
-    over: medicalSticker(cityIcon, ambulanceIcon, drawHeartie),
-    foot: g => ihcFooter(g, '#143965', '#399ac6'),
+    back: photoBack('#fff', 12), frame: candyFrame('#419be2'),
+    over: cornerArt(0, '#fc577b'),
+    foot(g) {
+      for (let i = 0; i < 10; i++)
+        paint(g, ell(i*g.W/9, g.H, g.W*.086, (86 + (i%2)*24)*g.u), '#fff');
+      candyFooter(g, '#20579e', '#2677b6');
+      sticker(g, 0, g.W*.105, g.H-50*g.u, 100);
+      sticker(g, 1, g.W*.89, g.H-49*g.u, 108);
+    },
   }),
   T('medis-pulse', 'IHC Medical Kit', 'ihc', 'A Little Dose of Happiness', {
-    pad: ihcPad, win: round(28),
+    pad: ihcPad, win: round(22), tilt: .018,
     bg(g) {
-      gingham(g, '#fff9ef', '#ffd4cd', 36);
-      ihcHeader(g, '#d85a60');
-      drawBandAid(g, g.W*.10, g.H-46*g.u, 1.35, -.45);
-      drawPill(g, g.W*.90, g.H-46*g.u, 1.45);
+      gingham(g, '#fff2e9', '#ff96af', 42);
+      dots(g, '#fff', 42, 3, .8);
+      const label = new Path2D();
+      label.roundRect(g.W/2-141*g.u, 12*g.u, 282*g.u, logoHeight(g)-32*g.u, 38*g.u);
+      paint(g, label, '#fff');
+      ihcLogo(g);
+      sticker(g, 4, g.W*.115, logoHeight(g)/2, 105, -.18);
+      sticker(g, 5, g.W*.88, logoHeight(g)/2, 124, -.17);
     },
-    back: photoBack('#fff', 12),
-    frame(c, g, p) {
-      g.x.setLineDash([9*g.u, 6*g.u]);
-      stroke(g, p, '#d45665', 4);
+    back: photoBack('#fff', 11), frame: candyFrame('#dc5175', true),
+    over(c, g, i) {
+      const q = g.x;
+      q.save();
+      q.translate(c.x + c.w/2, c.y);
+      q.rotate(i % 2 ? .065 : -.065);
+      q.fillStyle = i % 2 ? '#ffd566ef' : '#84dfdbef';
+      q.fillRect(-57*g.u, -15*g.u, 114*g.u, 30*g.u);
+      for (let n = -2; n <= 2; n++)
+        paint(g, ell(n*21*g.u, 0, 4*g.u), '#fff');
+      q.restore();
+      kitArt(c, g, i);
     },
-    over: medicalSticker(drawBandAid, drawPill, drawIVBag, drawSyringe),
-    foot: g => ihcFooter(g, '#882e46', '#d45665'),
+    foot(g) {
+      candyFooter(g, '#ae305f', '#bd3765');
+      sticker(g, 6, g.W*.1, g.H-60*g.u, 98, -.2);
+      sticker(g, 7, g.W*.9, g.H-60*g.u, 98, .22);
+    },
   }),
   T('dokter-care', 'IHC Little Surgeons', 'ihc', 'Made with Heart', {
-    pad: ihcPad, win: round(56),
+    pad: ihcPad, win: round(65),
     bg(g) {
-      grad(g, '#edfff9', '#88dace', '#e3fff6');
-      dots(g, '#fff', 28, 3, .7);
-      ihcHeader(g, '#20897e');
-      drawDoctor(g, g.W*.11, g.H-70*g.u, 1.95, -.14);
-      drawHeartie(g, g.W*.89, g.H-68*g.u, 1.65, .14);
+      grad(g, '#f0fff7', '#6cdcca', '#b8f1d7');
+      dots(g, '#fff', 33, 4, .68);
+      ihcLogo(g);
+      sticker(g, 8, g.W*.135, logoHeight(g)/2, 128, -.14);
+      sticker(g, 9, g.W*.865, logoHeight(g)/2, 128, .16);
     },
-    back: photoBack('#137e79', 10), frame: border('#fff', 8),
-    over: medicalSticker(drawDoctor, drawHeartie, drawLungs, drawBrain),
-    foot: g => ihcFooter(g, '#10545c', '#20897e', 'gemuk'),
+    back: photoBack('#178480', 13), frame: candyFrame('#86e2ce'),
+    over: cornerArt(8, '#fa6d91'),
+    foot(g) {
+      candyFooter(g, '#116363', '#13726d');
+      sticker(g, 10, g.W*.123, g.H-65*g.u, 133, -.12);
+      sticker(g, 11, g.W*.877, g.H-65*g.u, 133, .12);
+    },
   }),
   T('jeli', 'Jeli Kenyal', 'tren', 'gummy love', { pad: { side: 10, gap: 12 }, bg: g => { grad(g, '#ffd3ec', '#dccfff', '#bfeaff'); for (let i = 0; i < 26; i++) jeli(g, ell(g.r() * g.W, g.r() * g.H, (12 + g.r() * 34) * g.u, (12 + g.r() * 30) * g.u, g.r() * 3), ['#ff7fb8', '#9f8bff', '#62c9f5', '#ffd35c'][i % 4], .3, 3); }, win: round(46), back: (c, g, p, i) => { const k = ['#ff6fae', '#8f7bff', '#4dbdf0', '#ffb52e', '#4fcf9a', '#ff8560'][i % 6], q = g.x, o = new Path2D(), m = grow(c, 17 * g.u); o.roundRect(m.x, m.y, m.w, m.h, 60 * g.u); shadow(g, () => { q.globalAlpha = .9; paint(g, o, k); }, k + '90', 16, 7); q.globalAlpha = 1; const t = new Path2D(); t.roundRect(m.x + 6 * g.u, m.y + 5 * g.u, m.w - 12 * g.u, m.h - 12 * g.u, 54 * g.u); stroke(g, t, '#ffffff70', 4); const s = new Path2D(); s.moveTo(m.x + 46 * g.u, m.y + 8 * g.u); s.lineTo(m.x + m.w * .4, m.y + 8 * g.u); q.lineCap = 'round'; stroke(g, s, '#ffffffe0', 7); paint(g, p, '#fff'); }, over: (c, g, i) => { const x = i % 2 ? c.x + 20 * g.u : c.x + c.w - 20 * g.u; g.d(i % 2 ? 'bintang' : 'hati', x, c.y + c.h - 12 * g.u, 92, { col: [['#ff5fa5', '#ffc93f', '#7f6bff', '#35b8ee'][i % 4]], ink: '#ffffffb0', line: 5, rot: i % 2 ? -.2 : .2 }); g.d('kilau', x + (i % 2 ? 46 : -46) * g.u, c.y + c.h - 40 * g.u, 22, { col: ['#fff'], line: 0 }); }, foot: g => foot('gemuk', 64, '#ff4f9d', { line: '#ffffff', lw: 18, max: .76, dc: '#7a55c8' })(g) }),
   T('es', 'Biru Es', 'tren', 'cool blue', { pad: { top: 20 }, bg: g => { grad(g, '#f3fbff', '#cbe7fb', '#92c4ee'); motif(g, 'kristal', 34, 96, { col: ['#ffffff'], line: 0, alpha: .75 }); for (let i = 0; i < 70; i++) paint(g, ell(g.r() * g.W, g.r() * g.H, (1.5 + g.r() * 4) * g.u), '#ffffffc0'); }, win: round(26), back: photoBack('#f7fdff', 10), frame: border('#8fc3ea', 2.5), over: (c, g, i) => { const p = new Path2D(), n = Math.round(c.w / (30 * g.u)), s = c.w / n, y = c.y - 10 * g.u; p.moveTo(c.x, y); for (let k = 0; k < n; k++) { const h = (14 + g.r() * 30) * g.u * (Math.abs(k - n / 2) / n + .5); p.quadraticCurveTo(c.x + (k + .3) * s, y + h * .4, c.x + (k + .5) * s, y + h); p.quadraticCurveTo(c.x + (k + .7) * s, y + h * .4, c.x + (k + 1) * s, y + 6 * g.u); } p.lineTo(c.x + c.w, y); const q = g.x.createLinearGradient(0, y, 0, y + 44 * g.u); q.addColorStop(0, '#fff'); q.addColorStop(1, '#bfe4ffd0'); paint(g, p, q); perch(c, g, i, i % 2 ? 'penguin' : 'pita', i % 2 ? 78 : 74, { ink: '#3d6fa5', col: i % 2 ? [] : ['#bfe0ff', '#86bdf0'], line: 2.2 }); }, foot: foot('skrip', 84, '#2f6aa8', { max: .7, y: .42, dc: '#4f86bd' }) }),
@@ -448,4 +435,4 @@ export function samplePhotos() {
   const S = [['kucing', '#ffe0ec', 'beruang'], ['kelinci', '#dcecff', 'anakAyam'], ['beruang', '#fff2c9', 'kodok'], ['hantu', '#e3f5dc', 'kucing'], ['anakAyam', '#eee0ff', 'kelinci'], ['kodok', '#ffe6d5', 'penguin']];
   return samples = S.map(([a, col, b], i) => { const c = document.createElement('canvas'); c.width = 480; c.height = 400; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 480, 400); x.fillStyle = '#ffffff80'; for (let k = 0; k < 12; k++) { x.beginPath(); x.arc((k * 137) % 480, (k * 91) % 400, 12, 0, TAU); x.fill(); } doodle(x, a, 165, 232 + (i % 2) * 12, 215, { rot: -.07 }); doodle(x, b, 322, 250 - (i % 2) * 14, 195, { rot: .09 }); return c; });
 }
-export const fontsReady = () => Promise.allSettled([...Object.entries(FONT).map(([k, f]) => document.fonts.load(`${WEIGHT[k]} 40px ${f}`)), document.fonts.load('400 20px "Space Mono"'), document.fonts.load('400 20px "Playfair Display"'), logoPrime.decode()]);
+export const fontsReady = () => Promise.allSettled([...Object.entries(FONT).map(([k, f]) => document.fonts.load(`${WEIGHT[k]} 40px ${f}`)), document.fonts.load('400 20px "Space Mono"'), document.fonts.load('400 20px "Playfair Display"'), logoPrime.decode(), ribbon.decode(), art.decode()]);

@@ -4,6 +4,15 @@ import { FILTERS, filtered, download, toBlob, canVideo, recorder, liveFrame } fr
 import { DemoCam } from './demo.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+// The image can finish loading before this module runs.
+const brand = $('.logo img');
+function showBrandName() {
+  brand.hidden = true;
+  $('.logo span').hidden = false;
+}
+brand.addEventListener('error', showBrandName);
+if (brand.complete && !brand.naturalWidth) showBrandName();
+
 const wait = ms => new Promise(r => setTimeout(r, ms)), saved = (() => { try { return JSON.parse(localStorage.cekrek || '{}'); } catch { return {}; } })();
 const today = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }).replaceAll('/', '.');
 const S = { screen: 'home', layout: 'strip4', theme: 'kucing', effect: 'off', timer: 3, extra: 2, mute: false, ...saved, caption: '', date: today, filter: 'asli', filterTouched: false, shots: [], picked: [], stickers: [], busy: false, mode: 'bingkai' };
