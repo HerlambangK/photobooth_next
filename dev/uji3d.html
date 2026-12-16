@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>uji 3D</title><link rel="stylesheet" href="../css/fonts.css"><style>body{margin:0;background:#222;color:#fff}canvas{width:640px;height:480px;float:left}</style><div id="o"></div><pre id="log"></pre>
+<script type="module">
+// Lembar eksperimen: ?mode=mochi&pose=buka&two=1&shape=hati|semua&pet=...
+import { Magic, PETS } from '../js/magic3d.js'; import { HandTracker, fakeHand, POSES } from '../js/hands.js'; import { CLOUDS } from '../js/shapes.js';
+const q = new URLSearchParams(location.search), log = document.getElementById('log'); window.onerror = (e) => log.textContent += e + '\n'; await document.fonts.load('40px "Bagel Fat One"');
+const bg = document.createElement('canvas'); bg.width = 1280; bg.height = 960; const x = bg.getContext('2d'), g = x.createLinearGradient(0, 0, 1280, 960); g.addColorStop(0, '#d8c4b4'); g.addColorStop(1, '#8fa3b5'); x.fillStyle = g; x.fillRect(0, 0, 1280, 960); x.fillStyle = '#c98f75'; x.beginPath(); x.ellipse(640, 900, 330, 260, 0, 0, 7); x.ellipse(640, 480, 150, 200, 0, 0, 7); x.fill();
+const list = q.get('all') === 'shape' ? Object.keys(CLOUDS) : q.get('all') === 'pet' ? Object.keys(PETS) : [null];
+for (const it of list) { const c = document.createElement('canvas'); document.getElementById('o').append(c); const m = new Magic(c); m.setVideo(bg); const tr = new HandTracker(); m.setMode(q.get('mode') || 'partikel'); if (q.get('all') === 'shape') m.setShape(it, true); if (q.get('all') === 'pet') m.setPet(it); if (q.get('shape')) m.setShape(q.get('shape'), true, q.get('teks'));
+  const pose = q.get('pose'), two = q.has('two'); let now = 1000; m.step([], now); const frames = +q.get('f') || 170;
+  for (let i = 0; i < frames; i++) { now += 16.7; const H = []; const p = q.get('seq') ? q.get('seq').split(',')[Math.min(q.get('seq').split(',').length - 1, Math.floor(i / 45))] : pose; if (p) { const w = Math.sin(i / 14) * .02; if (p === 'hatibesar') H.push(fakeHand({ x: .667 - .17, y: .72, size: .17, heart: true, flip: true }), fakeHand({ x: .667 + .17, y: .72, size: .17, heart: true })); else { H.push(fakeHand({ x: (two ? .34 : .5) + w, y: .86, size: .17, curls: POSES[p], flip: true })); if (two) H.push(fakeHand({ x: 1 - w, y: .84, size: .17, curls: POSES[p] })); } } const r = tr.feed(H, now, 4 / 3); m.step(r, now); if (i === frames - 1) log.textContent += r.map(h => p + '→' + h.gesture + ' open=' + h.openness.toFixed(2) + ' pinch=' + h.pinch.toFixed(2)).join(' | ') + '\n';
+    if (i === frames - 1 && H.length) { const o = document.createElement('canvas'); o.width = 1280; o.height = 960; const k = o.getContext('2d'); k.drawImage(c, 0, 0); } } }
+document.title = 'selesai';
+</script>

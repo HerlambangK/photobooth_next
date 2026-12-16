@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Katalog frame</title><link rel="stylesheet" href="../css/fonts.css">
+<style>body{margin:10px;font:700 13px Nunito;background:#fff}div{display:flex;flex-wrap:wrap;gap:10px}figure{margin:0;text-align:center}canvas{display:block}</style><div id="o"></div>
+<script type="module">
+// Semua kombinasi untuk kurasi visual: ?layout=strip4&from=0&n=12&w=220 atau ?doodles
+import { THEMES, renderFrame, samplePhotos, fontsReady } from '../js/frames.js'; import { DOODLE_NAMES, doodle } from '../js/doodles.js';
+const q = new URLSearchParams(location.search), o = document.getElementById('o'); await fontsReady();
+const add = (c, t) => { const f = document.createElement('figure'); f.append(c, t); o.append(f); };
+if (q.has('doodles')) for (const n of DOODLE_NAMES) { const c = document.createElement('canvas'); c.width = c.height = 130; doodle(c.getContext('2d'), n, 65, 65, 110); add(c, n); }
+else for (const t of THEMES.slice(+q.get('from') || 0, (+q.get('from') || 0) + (+q.get('n') || 99))) add(renderFrame(t.id, q.get('layout') || 'strip4', samplePhotos(), +q.get('w') || 220, { date: '13.12.2026' }), t.name);
+document.title = 'siap ' + THEMES.length;
+</script>
