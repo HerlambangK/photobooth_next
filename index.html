@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="id">
 <head>
+<link rel="preload" as="image" href="logo_IHC/portraits.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Indonesia Heart Center — Photobooth</title>
 <meta name="theme-color" content="#0E1C32">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><path d='M0 38C-50 4-44-34-21-34-8-34 0-23 0-17 0-23 8-34 21-34 44-34 50 4 0 38Z' fill='%23ff5d73' stroke='%234a2340' stroke-width='6'/></svg>">
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=ihc3">
-<script type="module" src="js/app.js?v=ihc3"></script>
+<link rel="stylesheet" href="css/style.css?v=ihc4">
+<script type="module" src="js/app.js?v=ihc4"></script>
 </head>
 <body data-screen="home">
 <header>
@@ -17,23 +18,39 @@
     <span hidden>IHC</span>
   </button>
   <nav aria-label="Menu utama">
-    <button data-go="booth">Photobooth</button>
-    <button data-go="magic">Sihir Tangan 3D</button>
-    <button data-go="studio">Studio 3D</button>
-    <button id="mute" aria-pressed="false">Suara: nyala</button>
+    <button data-go="booth"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>Photobooth</button>
+    <button data-go="magic"><svg viewBox="0 0 24 24"><path d="m3 18 12-12 3 3-12 12zM12 9l3 3M6 2v6M3 5h6m10 9v6m-3-3h6M20 1v4m-2-2h4"/></svg>Sihir Tangan 3D</button>
+    <button data-go="studio"><svg viewBox="0 0 24 24"><path d="M12 2 2.7 7v10L12 22l9.3-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>Studio 3D</button>
   </nav>
+  <button id="mute" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9Z"/><path class="sound" d="M16.5 8.5q3 3.5 0 7M19.5 5q6 7 0 14"/><path class="silent" d="m17 9 6 6m-6 0 6-6"/></svg>
+    <span>Suara nyala</span>
+  </button>
 </header>
 
 <main>
   <section id="home" class="screen">
     <div class="hero">
-      <h1>Infinite Healing,<br>Honoring Life.</h1>
-      <p>Abadikan momen berharga Anda bersama Indonesia Heart Center — <b id="nframe"></b> bingkai eksklusif, animasi 3D interaktif, dan studio video siap bagikan.</p>
-      <div class="cta"><button class="big red" data-go="booth">Mulai foto</button><button class="big" data-go="magic">Coba sihir tangan</button><button class="big" data-go="studio">Buat video 3D</button></div>
-      <p class="note">Foto dan video diproses di perangkatmu. Tidak ada yang diunggah.</p>
+      <div class="eyebrow"><svg viewBox="0 0 44 22"><path d="M1 12h9l5-10 7 18 6-13 4 5h11"/></svg> IHC Photobooth</div>
+      <h1>Infinite Healing,<br><em>Honoring Life.</em></h1>
+      <p>Abadikan momen bersama Indonesia Heart Center. Pilih dari <b id="nframe"></b> frame dan bagikan senyummu.</p>
+      <div class="cta">
+        <button class="big red" data-go="booth">Mulai foto<svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        <button class="big" id="browse"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Pilih frame</button>
+      </div>
+      <p class="note"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 12l3 3 5-6"/></svg>Foto dan video diproses di perangkatmu.</p>
     </div>
-    <div class="line" id="strips" aria-hidden="true"></div>
+    <div class="showcase">
+      <svg class="pulse" aria-hidden="true" viewBox="0 0 700 120"><path d="M1 62h42l12-24 22 58 19-84 18 50h450l18-18 19 51 20-80 15 47h62"/></svg>
+      <div id="strips" aria-label="Frame unggulan"></div>
+      <div class="heart" aria-hidden="true"></div>
+      <div id="pages" aria-label="Halaman frame unggulan"></div>
+    </div>
   </section>
+  <dialog id="catalog" aria-labelledby="catalogTitle">
+    <div class="row"><h2 id="catalogTitle">Pilih frame</h2><button id="dismiss" aria-label="Tutup">×</button></div>
+    <div data-gallery></div>
+  </dialog>
 
   <section id="booth" class="screen">
     <div class="cols" id="setup">
@@ -46,6 +63,9 @@
       <div class="panel">
         <h2>Pilih gaya fotomu</h2>
         <fieldset><legend>Layout</legend><div class="chips" id="layouts"></div></fieldset>
+        <fieldset id="faceOptions"><legend>Filter wajah</legend><div class="chips" id="faces"></div>
+          <p class="hint" id="faceHint" role="status"></p>
+        </fieldset>
         <fieldset><legend>Efek tangan 3D</legend><div class="chips" id="effects"></div></fieldset>
         <div class="two"><fieldset><legend>Hitung mundur</legend><div class="chips" id="timers"></div></fieldset>
         <fieldset><legend>Foto cadangan</legend><div class="chips" id="extras"></div></fieldset></div>
@@ -121,8 +141,18 @@
     </div>
   </section>
 </main>
+<footer>
+  <div id="social">
+    <a href="https://www.instagram.com/indonesiaheartcenter" aria-label="Instagram Indonesia Heart Center" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>
+    <a href="https://www.facebook.com/indonesiaheartcenter" aria-label="Facebook Indonesia Heart Center" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M14.3 22v-9h3l.5-3.5h-3.5V7.2c0-1 .3-1.7 1.8-1.7H18V2.3c-.4-.1-1.5-.3-2.8-.3-3 0-5 1.8-5 5.1v2.4H7V13h3.2v9Z"/></svg></a>
+    <a href="https://www.tiktok.com/@indonesiaheartcenter" aria-label="TikTok Indonesia Heart Center" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M14 2h3a5 5 0 0 0 5 5v3.6A9 9 0 0 1 17 9v6.5a6.6 6.6 0 1 1-7.3-6.6v3.7a3 3 0 1 0 3.6 3V2Z"/></svg></a>
+    <span>@indonesiaheartcenter</span>
+  </div>
+  <a href="dashboard.html" id="manage"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><g fill="white"><circle cx="8" cy="5" r="2.4"/><circle cx="16" cy="12" r="2.4"/><circle cx="8" cy="19" r="2.4"/></g></svg>Dashboard</a>
+</footer>
 
-<div id="stageWrap"><canvas id="stage" aria-label="Tampilan kamera"></canvas>
+
+<div id="stageWrap"><canvas id="stage" aria-label="Tampilan kamera"></canvas><canvas id="faceLayer" aria-hidden="true" hidden></canvas>
   <div id="count" aria-live="assertive"></div><div id="flash"></div><div id="dots"></div><div id="badge" aria-live="polite"></div>
   <button id="cancel" hidden>Batal</button>
   <div id="ask"><h3 id="askTitle"></h3><p id="askText"></p><div class="row center"><button class="red" id="camOn">Nyalakan kamera</button><button id="demoOn">Coba tanpa kamera</button></div></div>

@@ -1,3 +1,9 @@
 [build]
-  command = "mkdir -p dist && cp -R index.html css js logo_IHC vendor ihc-signature-frame.png dist/"
+  command = "mkdir -p dist && cp -R index.html dashboard.html settings.json css js logo_IHC vendor ihc-signature-frame.png dist/"
   publish = "dist"
+
+[[redirects]]
+  from = "/settings.json"
+  to = "/.netlify/functions/settings"
+  status = 200
+  force = true
