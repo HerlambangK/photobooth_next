@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0E1C32">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><path d='M0 38C-50 4-44-34-21-34-8-34 0-23 0-17 0-23 8-34 21-34 44-34 50 4 0 38Z' fill='%23ff5d73' stroke='%234a2340' stroke-width='6'/></svg>">
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=ihc4">
+<link rel="stylesheet" href="css/style.css?v=ihc5">
 <script type="module" src="js/app.js?v=ihc4"></script>
 </head>
 <body data-screen="home">
@@ -55,7 +55,10 @@
   <section id="booth" class="screen">
     <div class="cols" id="setup">
       <div class="stagecol">
-        <div class="cabin"><div class="valance" aria-hidden="true"></div><div class="slot" id="slotBooth"></div></div>
+        <div class="cabin photo-cabin">
+          <div class="slot" id="slotBooth"></div>
+          <div class="focus-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
         <div class="row center"><button class="big red" id="shoot">Mulai foto</button></div>
         <p class="hint" id="shootHint"></p>
         <p id="poseHint" hidden></p>
@@ -155,7 +158,18 @@
 <div id="stageWrap"><canvas id="stage" aria-label="Tampilan kamera"></canvas><canvas id="faceLayer" aria-hidden="true" hidden></canvas>
   <div id="count" aria-live="assertive"></div><div id="flash"></div><div id="dots"></div><div id="badge" aria-live="polite"></div>
   <button id="cancel" hidden>Batal</button>
-  <div id="ask"><h3 id="askTitle"></h3><p id="askText"></p><div class="row center"><button class="red" id="camOn">Nyalakan kamera</button><button id="demoOn">Coba tanpa kamera</button></div></div>
+  <div id="ask">
+    <div class="camera-art" aria-hidden="true">
+      <svg viewBox="0 0 320 88">
+        <path d="M2 48h37l6-9 8 20 9-39 9 44 8-24 6 8h149l7-10 8 22 8-40 9 43 8-23 6 8h38" stroke="#48bac8" stroke-width="2.3"/>
+        <circle cx="160" cy="44" r="43" fill="#fff" stroke="#c0e9ee"/>
+        <path d="M135 29h10l5-8h19l6 8h10q6 0 6 6v27q0 6-6 6h-50q-6 0-6-6V35q0-6 6-6Z" fill="#117d9b" stroke="none"/>
+        <circle cx="160" cy="48" r="16" stroke="none" fill="white"/>
+        <circle cx="183" cy="36" r="2.5" fill="#8df0f1" stroke="none"/>
+        <path d="M199 4q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11M115 61q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8" fill="#edb748" stroke="none"/>
+      </svg>
+    </div>
+    <h3 id="askTitle"></h3><p id="askText"></p><div class="row center"><button class="red" id="camOn">Nyalakan kamera</button><button id="demoOn">Coba tanpa kamera</button></div></div>
   <div id="demoBar" hidden><span>Gerakkan kursor sebagai tangan</span><div id="poses"></div></div>
 </div>
 <div id="printArea"></div>

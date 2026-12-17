@@ -1,4 +1,4 @@
-# IHC Photobooth
+# photobooth_next — IHC Photobooth
 
 Photobooth Indonesia Heart Center memiliki 80 frame dalam 5 layout, filter wajah, efek tangan 3D, dan studio video. Foto dan video pengunjung diproses di browser. Foto contoh di beranda adalah ilustrasi buatan AI, bukan dokumentasi staf atau pasien.
 

@@ -162,3 +162,42 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-weight:900;padding:
 @media(max-width:520px){#ask{gap:.45rem;padding-top:1.8rem}#ask p{font-size:.82rem;line-height:1.35}#ask button{font-size:.85rem;padding:.35rem .8rem}.big{font-size:1.05rem;padding:.65rem 1.2rem}#demoBar span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 @media print{@page{size:4in 6in;margin:0}body{background:none}body>*:not(#printArea){display:none!important}#printArea{display:flex;width:4in;height:6in;justify-content:center;align-items:center}#printArea img{height:6in;max-width:4in;object-fit:contain}#printArea.duo img{width:2in}}
+
+/* Photobooth viewfinder — kept outside the exported camera canvases. */
+#setup .photo-cabin{
+  container-type:inline-size;
+  padding:clamp(6px,1vw,12px);
+  border:1px solid #b3dce6;
+  border-radius:28px;
+  background:linear-gradient(135deg,#fff 5%,#b5e9ed 40%,#fff 65%,#83ccd9);
+  box-shadow:0 18px 45px -18px #1257784a,inset 0 0 0 3px #ffffffb0;
+}
+#slotBooth #stageWrap{border:0;border-radius:19px}
+#slotBooth #ask{
+  background:url(viewfinder.svg) center/100% 100% no-repeat,radial-gradient(ellipse at 50% 42%,#fff 20%,#eefbfe 68%,#cfedf8);
+  padding:3cqw 5cqw 6cqw;
+  gap:2cqw;
+  overflow:auto;
+}
+.camera-art{display:none}
+#slotBooth .camera-art{display:block;position:relative;width:48cqw;filter:drop-shadow(0 5px 8px #12638514)}
+.camera-art svg{width:100%;height:auto;display:block}
+.camera-art::after{content:"";position:absolute;left:46.4%;top:46%;width:7.2%;aspect-ratio:1.65;background:url(../logo_IHC/ihc_prime_logo.png) left top/226% auto no-repeat}
+#slotBooth #ask h3{font-size:clamp(1.1rem,5cqw,2.25rem)}
+#slotBooth #ask p{font-size:clamp(.75rem,2.52cqw,1.09rem);color:#46627a;line-height:1.45;max-width:38ch}
+#slotBooth #ask .row{gap:1.6cqw;margin-top:1cqw}
+#slotBooth #ask button{font-size:clamp(.72rem,2.45cqw,1rem);padding:1.8cqw 2.9cqw}
+.focus-marks{position:absolute;inset:6%;pointer-events:none;z-index:2;color:#ffffffbd;filter:drop-shadow(0 1px 3px #14365735)}
+.photo-cabin:has(#ask:not([hidden])) .focus-marks{color:#299eb8;filter:none}
+.focus-marks i{position:absolute;width:6cqw;aspect-ratio:1;border:solid currentColor;border-width:3px 0 0 3px;border-top-left-radius:10px}
+.focus-marks i:nth-child(2){right:0;transform:rotate(90deg)}
+.focus-marks i:nth-child(3){right:0;bottom:0;transform:rotate(180deg)}
+.focus-marks i:nth-child(4){bottom:0;transform:rotate(270deg)}
+#setup:has(#ask:not([hidden])) :is(#shoot,#shootHint){display:none}
+#setup:has(#ask:not([hidden])) .stagecol>.row{display:none}
+@container (max-width:360px){
+  #slotBooth #ask p{font-size:.7rem}
+  #slotBooth #ask button{font-size:.69rem}
+  #slotBooth .camera-art{width:40cqw}
+  .focus-marks i{border-width:2px 0 0 2px}
+}

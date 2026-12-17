@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2=".3">
+      <stop stop-color="#158aaf"/><stop offset=".55" stop-color="#43ceca"/><stop offset="1" stop-color="#1286b4"/>
+    </linearGradient>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.6" fill="#429ebf" opacity=".23"/>
+    </pattern>
+    <path id="line" d="M-4 449C250 695 513 336 806 501" stroke="#29aebd" opacity=".24"/>
+  </defs>
+  <path d="M0 0H800V105C570 -34 328 188 0 53Z" fill="url(#wave)" opacity=".13"/>
+  <path d="M0 72C293 183 578 -7 800 130" stroke="#dcb467" opacity=".6"/>
+  <path d="M0 27C287 181 617 -67 800 75" stroke="white" stroke-width="3"/>
+  <path fill="url(#dots)" d="M0 34h187v80H0zM630 446h170v123H630z"/>
+  <path d="M0 437C284 723 531 338 800 496V600H0Z" fill="url(#wave)" opacity=".13"/>
+  <path d="M0 537C291 382 529 693 800 478V600H0Z" fill="url(#wave)" opacity=".21"/>
+  <use href="#line"/><use href="#line" y="10"/><use href="#line" y="20"/><use href="#line" y="30"/>
+  <path d="M0 560C270 376 543 702 800 456" stroke="#e1b667" stroke-width="2"/>
+  <path d="M0 491C227 696 622 411 800 540V600H0Z" fill="url(#wave)" opacity=".43"/>
+  <path d="M0 514C273 687 520 446 800 572" stroke="white" stroke-width="3"/>
+</svg>
