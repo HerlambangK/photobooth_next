@@ -1,6 +1,6 @@
 # Rencana Migrasi ke Next.js dan Admin Panel
 
-Status: rencana, belum diimplementasikan.
+Dokumen perencanaan historis. Implementasi saat ini memakai Next.js, shadcn/ui, Turso dan QRIS manual. Lihat README untuk panduan terbaru.
 
 ## Tujuan
 

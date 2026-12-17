@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { eyePose } from '../js/pose.js';
+import { eyePose } from '../public/js/pose.js';
 
 test('A mirrored landscape crop keeps the glasses over the eyes', () => {
   const crop = { x: 240, y: 0, w: 1440, h: 1080, vw: 1920, vh: 1080 };
