@@ -117,7 +117,8 @@ export default function Booth() {
           <div className="cols" id="setup">
             <div className="stagecol">
               <div className="cabin photo-cabin">
-                <div className="slot" id="slotBooth"></div>
+                <div className="cam-brand">IHC <span>♥</span> PHOTO STUDIO</div>
+ <div className="slot" id="slotBooth"></div>
                 <div className="focus-marks" aria-hidden="true">
                   <i></i>
                   <i></i>
@@ -134,7 +135,8 @@ export default function Booth() {
               <p id="poseHint" hidden></p>
             </div>
             <div className="panel">
-              <h2>Pilih gaya fotomu</h2>
+              <div className="wizard-head"><h2>Atur fotomu</h2><button id="cart">Keranjang (0)</button></div>
+ <div id="steps"></div><div id="currentFrame"></div>
               <fieldset>
                 <legend>Layout</legend>
                 <div className="chips" id="layouts"></div>
@@ -537,7 +539,8 @@ export default function Booth() {
         </div>
       </div>
       <div id="printArea"></div>
-      <dialog id="checkout" aria-labelledby="purchaseTitle">
+      <dialog id="basket"><h3>Keranjang premium</h3><div id="items"></div><p id="total"></p><button id="more">Pilih lagi</button> <button className="red" id="proceed">Lanjut bayar</button></dialog>
+ <dialog id="checkout" aria-labelledby="purchaseTitle">
         <button id="closeCheckout" aria-label="Tutup">
           ×
         </button>
@@ -571,7 +574,7 @@ export default function Booth() {
             Nama dan nomor disimpan untuk verifikasi pesanan oleh admin. Foto
             tetap di perangkat.
           </small>
-          <button className="red">Tambah pesanan</button>
+          <button className="red">Buat pesanan QRIS</button>
         </form>
         <section id="payment" hidden>
           <p>

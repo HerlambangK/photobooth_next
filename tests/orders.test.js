@@ -41,3 +41,17 @@ test("only the owner submits a reference and each transfer credits one reviewed 
   assert.equal(await review("b", "admin", false), true);
   assert.equal(await review("b", "admin", true), false);
 });
+
+test("catalog and built-in drawings are persisted in libSQL", async () => {
+  assert.equal((await sql("SELECT count(*) AS n FROM frames"))[0].n, 80);
+  assert.equal((await sql("SELECT count(*) AS n FROM frame_designs"))[0].n, 80);
+});
+test("import requires the exact transparent photo window", async () => {
+  const { prepare } = await import("../lib/upload.js");
+  const { readFile } = await import("node:fs/promises");
+  const { default: sharp } = await import("sharp");
+  const png = await readFile("public/template.png");
+  assert.ok((await prepare(png)).thumb.length);
+  await assert.rejects(prepare(await sharp(png).resize(600).toBuffer()));
+  await assert.rejects(prepare(await sharp(png).flatten().toBuffer()));
+});

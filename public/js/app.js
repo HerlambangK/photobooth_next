@@ -134,7 +134,7 @@ chips('#faces', FACE_FILTERS, () => face.mode, value => {
   face.select(value);
   if (source === 'cam' && value !== 'off' && !face.detector) face.load();
 });
-chips('#layouts', Object.entries(LAYOUTS).map(([k, l]) => [k, l.name]), () => S.layout, v => { S.layout = v; drawGalleries(); });
+chips('#layouts', Object.entries(LAYOUTS).map(([k, l]) => [k, l.name]), () => S.layout, v => { if(themeById(S.theme).cat==='imported' && v!=='solo')return toast('Frame impor memakai Polaroid'); S.layout = v; drawGalleries(); });
 chips('#effects', FX, () => S.effect, v => { S.effect = v; applyMode(); }); chips('#timers', [[3, '3 detik'], [5, '5 detik'], [10, '10 detik']], () => S.timer, v => S.timer = v); chips('#extras', [[0, 'Tidak'], [2, '+2'], [4, '+4']], () => S.extra, v => S.extra = v);
 function sync() {
   chips.all.forEach(f => f());
@@ -205,6 +205,12 @@ const drawGalleries = () => galleries.forEach(drawGallery);
 function setTheme(id, initial=false) {
   if (!initial && themeById(id).locked) return purchase(id, setTheme);
   const theme = themeById(id);
+  if(theme.cat==='imported' && S.layout!=='solo'){
+    if(!$('#decor').hidden)return toast('Pilih frame ini sebelum mengambil foto Polaroid')
+    S.layout='solo'
+    drawGalleries()
+  }
+  $('#currentFrame').textContent=theme.name+(theme.cat==='imported'?' · Polaroid':'');
   const hint = $('#poseHint');
   hint.hidden = !theme.pose;
   hint.textContent = theme.pose || '';
@@ -306,6 +312,23 @@ for (const [k, e] of [['bingkai', '🖼️'], ['tabung', '🙌'], ['buka', '🖐
 addEventListener('keydown', e => { if (e.target.closest('input,button,.stk')) return; if (e.code === 'Space' && source) { if (S.screen === 'booth' && !$('#setup').hidden) { e.preventDefault(); shoot(); } if (S.screen === 'magic') { e.preventDefault(); $('#snap').click(); } } if (e.key === 'Escape' && S.busy) $('#cancel').click(); });
 addEventListener('pagehide', stopCam);
 
+const panel=$('#setup .panel')
+const groups=[
+ ['Frame',[panel.querySelector('[data-gallery]')]],
+ ['Layout',[$('#layouts').closest('fieldset')]],
+ ['Filter',[$('#faceOptions'),$('#effects').closest('fieldset')].filter(x=>!x.hidden)],
+ ['Timer',[panel.querySelector('.two')]]
+].filter(([,nodes])=>nodes.length)
+const next=el('button',{className:'red'})
+panel.append(next)
+function wizard(i){
+ groups.forEach(([,nodes],k)=>nodes.forEach(n=>n.hidden=i!==k))
+ ;[...$('#steps').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
+ next.textContent=i===groups.length-1?'Kembali ke kamera':'Lanjut · '+groups[i+1][0]
+ next.onclick=()=>i===groups.length-1?$('#slotBooth').scrollIntoView({behavior:'smooth',block:'center'}):wizard(i+1)
+}
+groups.forEach(([name],i)=>$('#steps').append(el('button',{textContent:(i+1)+' '+name,onclick:()=>wizard(i)})))
+wizard(0)
 // ---------- mulai ----------
 $('#nframe').textContent = enabledThemes.length;
 drawMode();
@@ -317,5 +340,5 @@ drawGalleries();
 showHome(settings.home, today, chooseHome);
 let pending;
 try { pending=localStorage.getItem('ihc.order.frame'); } catch { /* Free frames also work in private mode. */ }
-if (pending && settings.enabled.includes(pending) && themeById(pending).locked) purchase(pending,chooseHome);
+if (pending && pending.split(',').every(k=>settings.enabled.includes(k)&&themeById(k).locked)) purchase(pending,chooseHome);
 if (new URLSearchParams(location.search).has('uji')) window.uji = { S, get magic() { return magic; }, get demo() { return demo; }, get studio() { return studio; }, finalSheet };

@@ -21,11 +21,16 @@ Jalankan `npm test` dan `npm run build`. Gunakan `npm start` untuk memeriksa has
 1. Buat akun di `/register` dengan email, kata sandi minimal 10 karakter, dan kode undangan. Masuk melalui `/login`. Sesi admin berlaku delapan jam.
 2. Di `/dashboard` buka **QRIS**. Isi nama merchant dan unggah QRIS statis PNG atau JPEG maksimal 512 KB. Periksa tujuan dengan aplikasi pembayaran sebelum menekan **Simpan QRIS**. Gambar disimpan di Turso. Pesanan yang telah dibuat tetap menggunakan QRIS saat pesanan dibuat.
 3. Semua frame awalnya gratis. Buka **Frame**, pilih desain, atur visibilitas galeri, urutan beranda, harga premium dan teks Instagram, YouTube atau website. Teks yang diisi dicetak kecil di bawah hasil foto dan live frame. Pilih **Fitur** untuk mengatur sakelar. Simpan perubahan dan muat ulang photobooth.
-4. Pengunjung memilih satu frame premium, mengisi nama dan nomor telepon, lalu menekan **Tambah pesanan**. Harga dalam rupiah diperiksa di server. Pindai atau unduh QRIS dan bayar sesuai nominal. Isi nomor referensi dari bukti transfer lalu klik **Saya sudah bayar**.
+4. Pengunjung memilih hingga 20 frame premium di keranjang dan menekan **Lanjut bayar**, mengisi nama dan nomor telepon, lalu menekan **Buat pesanan QRIS**. Harga dalam rupiah diperiksa di server. Pindai atau unduh QRIS dan bayar sesuai nominal. Isi nomor referensi dari bukti transfer lalu klik **Saya sudah bayar**.
 5. Di **Pesanan**, klik **Muat ulang**. Cocokkan referensi, nominal dan tujuan dengan transaksi masuk di aplikasi merchant. Pilih **Setujui** hanya setelah dana diterima. Pilih **Tolak** untuk transaksi yang tidak sesuai. Satu referensi hanya bisa disetujui sekali.
 6. Pengunjung menekan **Cek pembayaran** di browser pemesan. Server membuka akses frame tersebut selama 24 jam sejak persetujuan melalui cookie perangkat. Jangan hapus cookie selama proses ini. Akses mengikuti browser sehingga pengguna berikutnya di kios bersama bisa memakai frame yang sudah dibuka. Gunakan profil terpisah untuk pembeli berbeda.
 
 Server mengirim kode gambar template premium hanya ke sesi yang berhak. Template yang sudah diterima browser tetap dapat disalin. Hindari menerbitkan kode sumber privat jika template bersifat eksklusif. Data pemesan dan riwayat pembayaran disimpan sampai dihapus oleh pengelola database. Tetapkan masa retensi sesuai kebutuhan operasional. Foto dan video tetap lokal.
+
+## Impor frame
+Di **Dashboard → Impor**, gunakan [templat PNG](public/template.png) 1200 × 1500 piksel, maksimal 1 MiB. Sediakan satu jendela foto transparan penuh dengan koordinat x 84–1115 dan y 84–1193, dihitung mulai nol. Letakkan dekorasi di luar jendela. Sisakan setidaknya satu piksel terlihat. Setelah impor, pilih harga, aktifkan di galeri, lalu simpan. Layout otomatis Polaroid.
+
+Tabel frames menyimpan katalog dan PNG impor beserta thumbnail. frame_designs menyimpan salinan definisi 80 desain bawaan. Untuk keamanan, hanya kode renderer bawaan aplikasi yang dijalankan. Konfigurasi harga dan sosial ada di config. Pesanan menyimpan ID frame dipisahkan koma dan total yang dihitung server. Frame gratis dapat dipakai tanpa mengisi data pribadi.
 
 ## Struktur proyek
 

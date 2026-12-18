@@ -22,7 +22,13 @@ import { Button } from "../../components/ui/button";
 import { Switch } from "../../components/ui/switch";
 const blank = { price: 0, instagram: "", youtube: "", website: "" };
 const money = (n) => "Rp" + n.toLocaleString("id-ID");
-export default function Dashboard({ initial, catalog, email, payment }) {
+export default function Dashboard({
+  initial,
+  catalog: initialCatalog,
+  email,
+  payment,
+}) {
+  const [catalog, setCatalog] = useState(initialCatalog);
   const [paymentState, setPayment] = useState(payment);
   const [s, set] = useState(initial),
     [tab, show] = useState("Frame"),
@@ -163,6 +169,7 @@ export default function Dashboard({ initial, catalog, email, payment }) {
         <nav className="flex gap-1 mb-5 overflow-auto">
           {[
             ["Frame", Images],
+            ["Impor", Images],
             ["Fitur", SlidersHorizontal],
             ["QRIS", QrCode],
             ["Pesanan", ReceiptText],
@@ -232,7 +239,11 @@ export default function Dashboard({ initial, catalog, email, payment }) {
                           loading="lazy"
                           alt=""
                           className="mx-auto h-32 shadow-md rounded"
-                          src={"/previews/" + t.id + ".webp"}
+                          src={
+                            t.cat === "imported"
+                              ? "/art/" + t.id + "?preview"
+                              : "/previews/" + t.id + ".webp"
+                          }
                         />
                         {s.home.includes(t.id) && (
                           <Star
@@ -350,6 +361,18 @@ export default function Dashboard({ initial, catalog, email, payment }) {
               )}
             </Card>
           )}
+          {tab === "Impor" && (
+            <ImportForm
+              done={(t) => {
+                setCatalog([...catalog, t]);
+                edit(t.id);
+                show("Frame");
+                select("Nonaktif");
+                search(t.name);
+                notify("Impor berhasil. Aktifkan di galeri lalu simpan.");
+              }}
+            />
+          )}
           {tab === "QRIS" && (
             <Qris initial={paymentState} onSave={setPayment} />
           )}
@@ -357,5 +380,55 @@ export default function Dashboard({ initial, catalog, email, payment }) {
         </fieldset>
       </main>
     </>
+  );
+}
+function ImportForm({ done }) {
+  const [msg, notify] = useState("");
+  async function upload(e) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const file = form.get("file");
+    if (file.size > 1048576) return notify("Ukuran melebihi 1 MB.");
+    notify("Memeriksa gambar…");
+    try {
+      const reader = new FileReader();
+      const png = await new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const r = await fetch("/api/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ png, name: form.get("name") }),
+      });
+      const data = await r.json();
+      if (r.ok) done(data);
+      else notify(data.error);
+    } catch {
+      notify("Unggahan gagal. Coba lagi.");
+    }
+  }
+  return (
+    <Card className="p-6">
+      <form className="grid gap-4 max-w-lg" onSubmit={upload}>
+        <h2 className="font-bold">Impor Polaroid · 1 foto</h2>
+        <p>
+          PNG transparan 1200 × 1500 piksel, maksimal 1 MB. Kosongkan area foto
+          1032 × 1110 piksel mulai dari 84 piksel di kiri dan atas. Gunakan
+          bagian bawah untuk logo.
+        </p>
+        <a className="underline text-primary" href="/template.png" download>
+          Unduh templat PNG
+        </a>
+        <label>
+          Nama frame
+          <Input required name="name" minLength={2} maxLength={50} />
+        </label>
+        <Input required name="file" type="file" accept="image/png" />
+        <Button>Impor frame</Button>
+        <p role="status">{msg}</p>
+      </form>
+    </Card>
   );
 }

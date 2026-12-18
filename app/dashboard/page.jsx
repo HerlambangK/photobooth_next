@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { admin, config } from "../../lib/db";
-import { catalog } from "../../lib/catalog";
+import { admin, config, listFrames } from "../../lib/db";
+
 import { qr } from "../../lib/payment";
 import Dashboard from "./dashboard";
 export default async function Page() {
@@ -10,7 +10,7 @@ export default async function Page() {
   return (
     <Dashboard
       initial={await config()}
-      catalog={catalog}
+      catalog={await listFrames()}
       email={email}
       payment={payment || null}
     />

@@ -147,7 +147,12 @@ export function Orders({ theme }) {
             <strong>
               {o.name} · {o.phone}
             </strong>
-            <p>{theme(o.frame)?.name}</p>
+            <p>
+              {o.frame
+                .split(",")
+                .map((k) => theme(k)?.name)
+                .join(", ")}
+            </p>
             <small>
               {o.id} · {new Date(o.created).toLocaleString("id-ID")}
             </small>

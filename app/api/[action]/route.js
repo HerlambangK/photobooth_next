@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   admin,
+  listFrames,
   config,
   equal,
   password,
@@ -9,7 +10,7 @@ import {
   throttle,
   token,
 } from "../../../lib/db";
-import { catalog, schema } from "../../../lib/catalog";
+import { schemaFor } from "../../../lib/catalog";
 import { qr, review, submitReference } from "../../../lib/payment";
 import { cookies } from "next/headers";
 const reply = (data, status = 200) =>
@@ -68,7 +69,9 @@ async function handle(req, action, data) {
   }
   if (action === "settings") {
     if (!(await admin())) return error("Silakan masuk kembali.", 401);
-    const settings = schema.parse(data);
+    const settings = schemaFor((await listFrames()).map((t) => t.id)).parse(
+      data,
+    );
     await sql(
       "INSERT OR REPLACE INTO config VALUES(1,?)",
       JSON.stringify(settings),
@@ -111,15 +114,41 @@ async function handle(req, action, data) {
       return error("Pesanan sudah diproses atau referensi telah dipakai.", 409);
     return reply({ ok: true });
   }
+  if (action === "import") {
+    if (!(await admin())) return error("Silakan masuk kembali.", 401);
+    const name = z.string().trim().min(2).max(50).parse(data.name);
+    const id = "png-" + random().slice(0, 16);
+    const { prepare } = await import("../../../lib/upload");
+    let art;
+    try {
+      art = await prepare(Buffer.from(data.png, "base64"));
+    } catch {
+      return error("Periksa ukuran PNG dan area transparan sesuai templat.");
+    }
+    await sql(
+      "INSERT INTO frames VALUES(?,?,?,?,?)",
+      id,
+      name,
+      "imported",
+      art.image,
+      art.thumb,
+    );
+    return reply({ id, name, cat: "imported" });
+  }
   if (action === "checkout") {
     const input = customer.parse(data);
     const settings = await config();
-    const frame = catalog.find((t) => t.id === input.frame);
-    const price = settings.frames[input.frame]?.price;
+    const items = input.frame.split(",");
+    const price = items.reduce(
+      (n, k) => n + (settings.frames[k]?.price || 0),
+      0,
+    );
     if (
-      !frame ||
-      !settings.enabled.includes(input.frame) ||
-      !price ||
+      items.length > 20 ||
+      new Set(items).size !== items.length ||
+      items.some(
+        (k) => !settings.enabled.includes(k) || !settings.frames[k]?.price,
+      ) ||
       price !== input.price
     )
       return error("Pilihan berubah. Muat ulang halaman.", 409);
@@ -191,7 +220,10 @@ export async function POST(req, { params }) {
     return error("Akses ditolak", 403);
   try {
     const body = await req.text();
-    if (body.length > (action === "qris" ? 725000 : 64000))
+    if (
+      body.length >
+      (action === "import" ? 1450000 : action === "qris" ? 725000 : 64000)
+    )
       return error("Data terlalu besar", 413);
     return await handle(req, action, JSON.parse(body));
   } catch (e) {

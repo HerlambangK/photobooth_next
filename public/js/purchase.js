@@ -21,7 +21,67 @@ async function post(action, data) {
     });
   return result;
 }
+const cart = new Set();
+const basket = get("basket");
+let onChoose;
+function drawCart() {
+  get("cart").textContent = "Keranjang (" + cart.size + ")";
+  const items = get("items");
+  items.replaceChildren();
+  let sum = 0;
+  for (const id of cart) {
+    const row = document.createElement("div");
+    const price = settings.frames[id].price;
+    sum += price;
+    row.textContent = themeById(id).name + " · " + money(price);
+    const remove = document.createElement("button");
+    remove.textContent = "Hapus";
+    remove.onclick = () => {
+      cart.delete(id);
+      drawCart();
+    };
+    row.append(remove);
+    items.append(row);
+  }
+  get("total").textContent = cart.size
+    ? "Total " + money(sum)
+    : "Belum ada frame premium.";
+  get("proceed").disabled = !cart.size;
+}
+get("more").onclick = () => {
+  basket.close();
+  if (document.body.dataset.screen === "home") get("catalog").showModal();
+};
+get("cart").onclick = () => {
+  drawCart();
+  basket.showModal();
+};
+get("proceed").onclick = () => {
+  basket.close();
+  checkout([...cart].join(","), onChoose);
+};
 export function purchase(frame, choose) {
+  let pending;
+  try {
+    pending = localStorage.getItem("ihc.order.frame");
+  } catch {
+    alert("Aktifkan penyimpanan browser untuk menggunakan frame premium.");
+    return;
+  }
+  if (pending === frame) return checkout(frame, choose);
+  if (pending && pending.split(",").includes(frame))
+    return checkout(pending, choose);
+  if (localStorage.getItem("ihc.order." + frame))
+    return checkout(frame, choose);
+  if (frame.includes(",")) return;
+  if (cart.size >= 20 && !cart.has(frame)) return alert("Maksimal 20 frame.");
+  cart.add(frame);
+  onChoose = choose;
+  get("cart").click();
+}
+function checkout(frame, choose) {
+  const ids = frame.split(",");
+  const first = ids[0];
   if (modal.open) return;
   const key = "ihc.order." + frame;
   let id;
@@ -31,9 +91,13 @@ export function purchase(frame, choose) {
     alert("Aktifkan penyimpanan browser untuk menggunakan frame premium.");
     return;
   }
-  const price = settings.frames[frame].price;
-  get("product").src = "/previews/" + frame + ".webp";
-  get("purchaseTitle").textContent = themeById(frame).name;
+  const price = ids.reduce((sum, k) => sum + settings.frames[k].price, 0);
+  get("product").src = first.startsWith("png-")
+    ? "/art/" + first + "?preview"
+    : "/previews/" + first + ".webp";
+  get("purchaseTitle").textContent = ids
+    .map((k) => themeById(k).name)
+    .join(", ");
   function reset() {
     form.reset();
     reference.reset();
@@ -60,6 +124,8 @@ export function purchase(frame, choose) {
         id = result.id;
         localStorage.setItem(key, id);
         localStorage.setItem("ihc.order.frame", frame);
+        ids.forEach((k) => cart.delete(k));
+        drawCart();
       }
       reset();
       get("price").textContent = money(result.price);
@@ -82,17 +148,21 @@ export function purchase(frame, choose) {
           "./frames.js?order=" + encodeURIComponent(id)
         );
         await updated.fontsReady();
-        const next = updated.THEMES.find((t) => t.id === frame);
-        if (!next || next.locked)
-          throw Error("Akses belum tersedia. Hubungi admin.");
-        Object.assign(themeById(frame), next, { locked: false });
-        for (const label of document.querySelectorAll(
-          '[data-id="' + frame + '"] .cost',
-        ))
-          label.textContent = "Terbuka";
+        for (const frame of ids) {
+          const next = updated.THEMES.find((t) => t.id === frame);
+          if (!next || next.locked)
+            throw Error("Akses belum tersedia. Hubungi admin.");
+          Object.assign(themeById(frame), next, { locked: false });
+          for (const label of document.querySelectorAll(
+            '[data-id="' + frame + '"] .cost',
+          ))
+            label.textContent = "Terbuka";
+          cart.delete(frame);
+        }
+        drawCart();
         forget();
         modal.close();
-        choose(frame);
+        choose(first);
       } else {
         forget();
         status.textContent =

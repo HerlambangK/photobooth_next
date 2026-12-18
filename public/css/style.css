@@ -216,3 +216,18 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-weight:900;padding:
 #downloadQr{color:#007480}
 
 .price-tag{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);color:#fff;background:#006f80;padding:5px 10px;font-size:clamp(.65rem,1.3vw,.95rem);border-radius:30px;box-shadow:0 2px 8px #15324c30}
+.wizard-head,#steps,#items>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#steps{background:#eaf4f8;padding:6px;border-radius:20px;margin:14px 0}
+#steps button{flex:1;padding:10px 5px;border:none;font-size:clamp(.72rem,1vw,.94rem);white-space:nowrap}
+#steps button[aria-pressed=true]{background:#086987;color:white}
+#currentFrame{color:#007987;font-weight:800;margin-bottom:10px}
+#setup .panel>.red{width:100%;margin-top:16px}
+#setup .photo-cabin{position:relative;padding:38px 10px 12px;background:linear-gradient(125deg,#102d50,#06788b 50%,#6adad7 73%,#155577);box-shadow:0 20px 55px -18px #0f51695c,inset 0 0 0 3px #ffffff50}
+.cam-brand{position:absolute;inset:8px 0 auto;color:white;text-align:center;font:bold 12px Nunito;letter-spacing:.22em}
+.cam-brand span{color:#ff8292}
+#basket{border:0;color:var(--ink);padding:26px;border-radius:24px;width:min(94%,465px)}
+#basket::backdrop{background:#0b28499e;backdrop-filter:blur(6px)}
+#items>div{padding:12px 0;border-bottom:1px solid #deedf2}
+#total{font-weight:900;margin:18px 0}
+#cart,#items button{font-size:.84rem;padding:.5rem .75rem}
+#setup .gal{max-height:39vh}
