@@ -1363,9 +1363,17 @@ var TTY = {
     }
   },
   default_tty1_ops: {
+    // Native diagnostics share stderr. Keep XNNPACK startup at info level.
+    log(message) {
+      if (message === "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.") {
+        console.info(message);
+      } else {
+        err(message);
+      }
+    },
     put_char(tty, val) {
       if (val === null || val === 10) {
-        err(UTF8ArrayToString(tty.output));
+        TTY.default_tty1_ops.log(UTF8ArrayToString(tty.output));
         tty.output = [];
       } else {
         if (val != 0) tty.output.push(val);
@@ -1373,7 +1381,7 @@ var TTY = {
     },
     fsync(tty) {
       if (tty.output?.length > 0) {
-        err(UTF8ArrayToString(tty.output));
+        TTY.default_tty1_ops.log(UTF8ArrayToString(tty.output));
         tty.output = [];
       }
     }

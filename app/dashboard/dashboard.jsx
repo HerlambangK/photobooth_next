@@ -1,7 +1,7 @@
 "use client";
 import "../admin.css";
 import { Qris, Orders } from "./payments";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   QrCode,
   Images,
@@ -20,8 +20,28 @@ import { Card } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
 import { Switch } from "../../components/ui/switch";
-const blank = { price: 0, instagram: "", youtube: "", website: "" };
+const blank = { price: 0 };
+const categoryNames = {
+  imported: "Impor",
+  ihc: "IHC",
+  tren: "Tren 2026",
+  klasik: "Klasik",
+  manis: "Manis",
+  hewan: "Hewan",
+  jajan: "Jajanan",
+  mimpi: "Dunia Mimpi",
+  retro: "Retro & Y2K",
+  musim: "Musiman",
+  polos: "Polos",
+};
+const validPrice = (price) =>
+  Number.isInteger(price) &&
+  (price === 0 || (price >= 1000 && price <= 10000000));
 const money = (n) => "Rp" + n.toLocaleString("id-ID");
+const previewSource = (frame) =>
+  frame.cat === "imported"
+    ? "/art/" + frame.id + "?preview"
+    : "/previews/" + frame.id + ".webp";
 export default function Dashboard({
   initial,
   catalog: initialCatalog,
@@ -30,14 +50,20 @@ export default function Dashboard({
 }) {
   const [catalog, setCatalog] = useState(initialCatalog);
   const [paymentState, setPayment] = useState(payment);
+  const previewDialog = useRef(null);
+  const [motionEnabled, setMotion] = useState(true);
   const [s, set] = useState(initial),
     [tab, show] = useState("Frame"),
     [query, search] = useState(""),
     [filter, select] = useState("Semua"),
+    [category, setCategory] = useState(""),
+    [selected, setSelected] = useState([]),
+    [batchPrice, setBatchPrice] = useState(""),
     [id, edit] = useState(initial.home[0]),
     [message, notify] = useState(""),
     [busy, wait] = useState(false);
   const theme = (k) => catalog.find((t) => t.id === k);
+  const editingFrame = theme(id);
   const opt = s.frames[id] || blank;
   const active = s.enabled.includes(id),
     featured = s.home.includes(id);
@@ -48,6 +74,16 @@ export default function Dashboard({
   function update(patch) {
     change({ frames: { ...s.frames, [id]: { ...opt, ...patch } } });
   }
+  function applyPrice(price) {
+    if (!validPrice(price))
+      return notify("Harga harus Rp1.000 – Rp10.000.000.");
+    change({
+      frames: {
+        ...s.frames,
+        ...Object.fromEntries(selected.map((key) => [key, { price }])),
+      },
+    });
+  }
   function activate(onlyIHC) {
     const enabled = catalog
       .filter((t) => !onlyIHC || t.cat === "ihc")
@@ -55,21 +91,26 @@ export default function Dashboard({
     const home = s.home.filter((k) => enabled.includes(k));
     change({ enabled, home: home.length ? home : enabled.slice(0, 3) });
     edit(enabled[0]);
-    select(onlyIHC ? "IHC" : "Semua");
+    select("Semua");
+    setCategory(onlyIHC ? "ihc" : "");
     search("");
   }
   const matches = catalog.filter(
     (t) =>
       (t.name + " " + t.cat).toLowerCase().includes(query.toLowerCase()) &&
+      (!category || t.cat === category) &&
       (filter === "Semua" ||
-        (filter === "IHC"
-          ? t.cat === "ihc"
-          : filter === "Premium"
-            ? s.frames[t.id]?.price
-            : filter === "Beranda"
-              ? s.home.includes(t.id)
-              : !s.enabled.includes(t.id))),
+        (filter === "Premium"
+          ? s.frames[t.id]?.price
+          : filter === "Beranda"
+            ? s.home.includes(t.id)
+            : !s.enabled.includes(t.id))),
   );
+  const allVisibleSelected =
+    matches.length > 0 && matches.every((t) => selected.includes(t.id));
+  const previewIndex = matches.findIndex((frame) => frame.id === id);
+  const previousFrame = previewIndex > 0 ? matches[previewIndex - 1] : null;
+  const nextFrame = previewIndex >= 0 ? matches[previewIndex + 1] : null;
   function move(offset) {
     const home = s.home.slice(),
       i = home.indexOf(id);
@@ -79,13 +120,7 @@ export default function Dashboard({
   }
   async function save() {
     if (!s.home.length) return notify("Pilih minimal satu frame beranda.");
-    if (
-      Object.values(s.frames).some(
-        (f) =>
-          f.price !== 0 &&
-          (!Number.isInteger(f.price) || f.price < 1000 || f.price > 10000000),
-      )
-    )
+    if (Object.values(s.frames).some((f) => !validPrice(f.price)))
       return notify("Harga harus Rp1.000 – Rp10.000.000.");
     wait(true);
     try {
@@ -147,7 +182,7 @@ export default function Dashboard({
           </Button>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-5 py-6">
+      <main className="mx-auto max-w-7xl px-5 py-6" data-motion={motionEnabled}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <h1>Kelola photobooth</h1>
@@ -157,6 +192,13 @@ export default function Dashboard({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            <Button
+              variant="outline"
+              aria-pressed={motionEnabled}
+              onClick={() => setMotion(!motionEnabled)}
+            >
+              {motionEnabled ? "Jeda animasi" : "Putar animasi"}
+            </Button>
             <span role="status" className="text-sm">
               {message}
             </span>
@@ -184,11 +226,11 @@ export default function Dashboard({
             </Button>
           ))}
         </nav>
-        <fieldset disabled={busy}>
+        <fieldset key={tab} disabled={busy} className="dashboard-panel">
           {tab === "Frame" && (
             <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
               <Card className="p-5 gap-4 min-w-0">
-                <div className="flex gap-3 items-center">
+                <div className="grid grid-cols-2 sm:flex gap-3 items-center">
                   <Search size={17} />
                   <Input
                     aria-label="Cari frame"
@@ -197,15 +239,27 @@ export default function Dashboard({
                     onChange={(e) => search(e.target.value)}
                   />
                   <select
-                    aria-label="Filter daftar"
+                    aria-label="Filter status frame"
                     className="text-sm p-2 border rounded-md"
+                    value={filter}
                     onChange={(e) => select(e.target.value)}
                   >
-                    {["Semua", "IHC", "Beranda", "Premium", "Nonaktif"].map(
-                      (f) => (
-                        <option key={f}>{f}</option>
-                      ),
-                    )}
+                    {["Semua", "Beranda", "Premium", "Nonaktif"].map((f) => (
+                      <option key={f}>{f}</option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Filter kategori frame"
+                    className="text-sm p-2 border rounded-md"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    <option value="">Semua kategori</option>
+                    {[...new Set(catalog.map((t) => t.cat))].map((key) => (
+                      <option key={key} value={key}>
+                        {categoryNames[key] || key}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -225,50 +279,136 @@ export default function Dashboard({
                   </Button>
                   <small className="ml-auto">{matches.length} frame</small>
                 </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!matches.length}
+                    onClick={() => {
+                      const visible = matches.map((t) => t.id);
+                      setSelected(
+                        allVisibleSelected
+                          ? selected.filter((key) => !visible.includes(key))
+                          : [...new Set([...selected, ...visible])],
+                      );
+                    }}
+                  >
+                    {allVisibleSelected
+                      ? "Batalkan pilihan yang tampil"
+                      : "Pilih semua yang tampil"}
+                  </Button>
+                  {selected.length > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSelected([])}
+                    >
+                      Kosongkan pilihan
+                    </Button>
+                  )}
+                  <span role="status" className="text-sm">
+                    {selected.length} dipilih
+                  </span>
+                </div>
+                {selected.length > 0 && (
+                  <div className="dashboard-batch flex flex-wrap items-end gap-2 rounded-lg border p-3">
+                    <label className="text-sm">
+                      Harga premium (Rp)
+                      <Input
+                        type="number"
+                        min="1000"
+                        max="10000000"
+                        step="1"
+                        value={batchPrice}
+                        onChange={(e) => setBatchPrice(e.target.value)}
+                      />
+                    </label>
+                    <Button
+                      size="sm"
+                      disabled={!batchPrice || Number(batchPrice) === 0}
+                      onClick={() => applyPrice(Number(batchPrice))}
+                    >
+                      Terapkan harga
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => applyPrice(0)}
+                    >
+                      Jadikan gratis
+                    </Button>
+                  </div>
+                )}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-h-[45vh] lg:max-h-[65vh] overflow-auto">
                   {!matches.length && <p>Tidak ada frame.</p>}
-                  {matches.map((t) => (
-                    <button
+                  {matches.map((t, index) => (
+                    <div
                       key={t.id}
-                      aria-pressed={id === t.id}
-                      className="border rounded-xl p-2 text-left aria-pressed:border-primary aria-pressed:ring-1 ring-inset aria-pressed:bg-teal-50/60 hover:bg-muted"
-                      onClick={() => edit(t.id)}
+                      className="dashboard-frame relative min-w-0"
+                      style={{
+                        "--sway-delay": `-${(index % 8) * 0.43}s`,
+                        "--card-delay": `${(index % 8) * 30}ms`,
+                      }}
                     >
-                      <div className="relative bg-slate-100 rounded-lg py-2">
-                        <img
-                          loading="lazy"
-                          alt=""
-                          className="mx-auto h-32 shadow-md rounded"
-                          src={
-                            t.cat === "imported"
-                              ? "/art/" + t.id + "?preview"
-                              : "/previews/" + t.id + ".webp"
-                          }
-                        />
-                        {s.home.includes(t.id) && (
-                          <Star
-                            size={16}
-                            fill="#ffce59"
-                            className="absolute right-2 top-2 text-amber-600"
+                      <input
+                        type="checkbox"
+                        aria-label={"Pilih " + t.name}
+                        className="absolute left-3 top-3 z-10 size-5 accent-teal-700"
+                        checked={selected.includes(t.id)}
+                        onChange={(e) =>
+                          setSelected(
+                            e.target.checked
+                              ? [...selected, t.id]
+                              : selected.filter((key) => key !== t.id),
+                          )
+                        }
+                      />
+                      <button
+                        aria-pressed={id === t.id}
+                        aria-haspopup="dialog"
+                        className="dashboard-frame-button w-full border rounded-xl p-2 text-left aria-pressed:border-primary aria-pressed:ring-1 ring-inset aria-pressed:bg-teal-50/60 hover:bg-muted"
+                        onClick={() => {
+                          edit(t.id);
+                          previewDialog.current.showModal();
+                        }}
+                      >
+                        <div className="dashboard-frame-preview relative rounded-lg py-3">
+                          <img
+                            loading="lazy"
+                            alt=""
+                            className="dashboard-frame-print mx-auto h-32 max-w-[85%] object-contain shadow-md rounded"
+                            src={previewSource(t)}
                           />
-                        )}
-                      </div>
-                      <strong className="text-sm block truncate mt-2">
-                        {t.name}
-                      </strong>
-                      <span className="text-xs text-primary">
-                        {!s.enabled.includes(t.id)
-                          ? "Nonaktif"
-                          : s.frames[t.id]?.price
-                            ? money(s.frames[t.id].price)
-                            : "Gratis"}
-                      </span>
-                    </button>
+                          {s.home.includes(t.id) && (
+                            <Star
+                              size={16}
+                              fill="#ffce59"
+                              className="absolute right-2 top-2 text-amber-600"
+                            />
+                          )}
+                        </div>
+                        <strong className="text-sm block truncate mt-2">
+                          {t.name}
+                        </strong>
+                        <span className="text-xs text-primary">
+                          {!s.enabled.includes(t.id)
+                            ? "Nonaktif"
+                            : s.frames[t.id]?.price
+                              ? money(s.frames[t.id].price)
+                              : "Gratis"}
+                        </span>
+                      </button>
+                    </div>
                   ))}
                 </div>
               </Card>
               <Card className="p-5 gap-3">
-                <h2 className="font-bold text-lg">{theme(id).name}</h2>
+                <h2
+                  key={id}
+                  className="dashboard-frame-title font-bold text-lg"
+                >
+                  {theme(id).name}
+                </h2>
                 <div className="divide-y">
                   {toggle("Tampilkan di galeri", active, (v) =>
                     change({
@@ -331,35 +471,43 @@ export default function Dashboard({
                     />
                   </label>
                 )}
+              </Card>
+            </div>
+          )}
+          {tab === "Fitur" && (
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Card className="p-6 divide-y gap-1">
+                {Object.entries(switches).map(([k, n]) =>
+                  toggle(n, s.flags[k], (v) =>
+                    change({ flags: { ...s.flags, [k]: v } }),
+                  ),
+                )}
+              </Card>
+              <Card className="p-6 gap-3">
+                <h2 className="font-bold text-lg">Media sosial IHC</h2>
                 <p className="text-sm text-muted-foreground">
-                  Teks kecil di bawah foto. Kosongkan untuk menyembunyikan.
+                  Dipakai di footer semua foto. Kosongkan kolom untuk
+                  menyembunyikannya.
                 </p>
                 {Object.entries({
+                  tiktok: "TikTok",
                   instagram: "Instagram",
-                  youtube: "YouTube",
                   website: "Website",
                 }).map(([k, n]) => (
                   <label key={k}>
                     {n}
                     <Input
                       maxLength={40}
-                      value={opt[k]}
+                      value={s.social[k]}
                       placeholder={k === "website" ? "contoh.id" : "@akun"}
-                      onChange={(e) => update({ [k]: e.target.value })}
+                      onChange={(e) =>
+                        change({ social: { ...s.social, [k]: e.target.value } })
+                      }
                     />
                   </label>
                 ))}
               </Card>
             </div>
-          )}
-          {tab === "Fitur" && (
-            <Card className="p-6 divide-y gap-1">
-              {Object.entries(switches).map(([k, n]) =>
-                toggle(n, s.flags[k], (v) =>
-                  change({ flags: { ...s.flags, [k]: v } }),
-                ),
-              )}
-            </Card>
           )}
           {tab === "Impor" && (
             <ImportForm
@@ -368,6 +516,7 @@ export default function Dashboard({
                 edit(t.id);
                 show("Frame");
                 select("Nonaktif");
+                setCategory("");
                 search(t.name);
                 notify("Impor berhasil. Aktifkan di galeri lalu simpan.");
               }}
@@ -378,6 +527,66 @@ export default function Dashboard({
           )}
           {tab === "Pesanan" && <Orders theme={theme} />}
         </fieldset>
+        <dialog
+          ref={previewDialog}
+          className="dashboard-preview-dialog"
+          aria-labelledby="dashboard-preview-title"
+          onKeyDown={(event) => {
+            const frame =
+              event.key === "ArrowLeft"
+                ? previousFrame
+                : event.key === "ArrowRight"
+                  ? nextFrame
+                  : null;
+            if (frame) {
+              event.preventDefault();
+              edit(frame.id);
+            }
+          }}
+        >
+          <div className="grid gap-4 p-5 sm:p-6">
+            <div>
+              <h2 id="dashboard-preview-title" className="text-lg font-bold">
+                {editingFrame.name}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {categoryNames[editingFrame.cat] || editingFrame.cat} ·{" "}
+                {opt.price ? money(opt.price) : "Gratis"}
+              </p>
+            </div>
+            <div
+              key={id}
+              className="dashboard-popup-stage dashboard-frame-preview grid place-items-center rounded-xl p-4"
+            >
+              <img
+                src={previewSource(editingFrame)}
+                alt={"Pratinjau " + editingFrame.name}
+                className="dashboard-popup-print max-h-[60dvh] w-auto max-w-[90%] rounded object-contain shadow-md"
+              />
+            </div>
+            <form method="dialog" className="flex flex-wrap justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!previousFrame}
+                onClick={() => edit(previousFrame.id)}
+              >
+                Sebelumnya
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!nextFrame}
+                onClick={() => edit(nextFrame.id)}
+              >
+                Berikutnya
+              </Button>
+              <Button type="submit" autoFocus>
+                Lanjut edit
+              </Button>
+            </form>
+          </div>
+        </dialog>
       </main>
     </>
   );

@@ -18,6 +18,111 @@
   --color-input: #cadbe4;
   --color-ring: #38afba;
 }
+
+.dashboard-frame-button {
+  background-color: var(--color-card);
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.dashboard-frame-button[aria-pressed="true"],
+.dashboard-frame:has(input:checked) .dashboard-frame-button {
+  border-color: var(--color-primary);
+  background-color: var(--color-accent);
+}
+
+.dashboard-frame-preview {
+  background: radial-gradient(ellipse at 50% 16%, #fff, #e9f4f7 65%, #deedf3);
+}
+
+.dashboard-frame-print,
+.dashboard-popup-print {
+  transform-origin: 50% 7%;
+}
+
+.dashboard-preview-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background: var(--color-card);
+  color: var(--color-card-foreground);
+  box-shadow: 0 24px 72px #0c2f4d40;
+}
+
+.dashboard-preview-dialog::backdrop {
+  background: #09264192;
+}
+
+.dashboard-batch {
+  background: linear-gradient(115deg, #e3f7f5, #f4f9fc);
+}
+
+[data-motion="true"] {
+  .dashboard-panel,
+  .dashboard-batch,
+  .dashboard-frame-title,
+  .dashboard-popup-stage {
+    animation: dashboard-enter .42s ease-out both;
+  }
+
+  .dashboard-frame {
+    animation: dashboard-enter .36s ease-out var(--card-delay, 0s) both;
+  }
+
+  .dashboard-frame-print {
+    animation: dashboard-sway 3.44s ease-in-out var(--sway-delay, 0s) infinite;
+  }
+
+  .dashboard-preview-dialog[open] .dashboard-popup-print {
+    --sway-angle: 4deg;
+    animation: dashboard-sway 3.8s ease-in-out infinite;
+  }
+
+  .dashboard-frame-button:is(:hover, :focus-visible) .dashboard-frame-print,
+  .dashboard-frame-button[aria-pressed="true"] .dashboard-frame-print {
+    --sway-angle: 10deg;
+  }
+
+  &:has(.dashboard-preview-dialog[open]) .dashboard-frame-print {
+    animation-play-state: paused;
+  }
+
+  .dashboard-preview-dialog[open] {
+    animation: dashboard-enter .34s ease-out both;
+  }
+
+  .dashboard-preview-dialog[open]::backdrop {
+    animation: dashboard-backdrop .25s ease-out both;
+  }
+
+  .dashboard-frame input:checked {
+    animation: dashboard-check .26s ease-out;
+  }
+}
+
+@keyframes dashboard-enter {
+  from { opacity: .2; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dashboard-sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(var(--sway-angle, 5deg)) translateY(-3px); }
+  75% { transform: rotate(calc(-1 * var(--sway-angle, 5deg))) translateY(-3px); }
+}
+
+@keyframes dashboard-backdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dashboard-check {
+  50% { transform: scale(1.2); }
+}
 @layer base {
   * {
     @apply border-border;

@@ -4,6 +4,7 @@ export default function Booth() {
     <>
       <link rel="stylesheet" href="/css/fonts.css" />
       <link rel="stylesheet" href="/css/style.css" />
+      <Script src="/vendor/gsap/gsap.min.js" />
       <Script type="module" src="/js/app.js" />
 
       <header>
@@ -35,6 +36,7 @@ export default function Booth() {
             </svg>
             Sihir Tangan 3D
           </button>
+          <button data-go="gallery">Galeri</button>
           <button data-go="studio">
             <svg viewBox="0 0 24 24">
               <path d="M12 2 2.7 7v10L12 22l9.3-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5" />
@@ -71,13 +73,13 @@ export default function Booth() {
               <b id="nframe"></b> frame dan bagikan senyummu.
             </p>
             <div className="cta">
-              <button className="big red" data-go="booth">
+              <button className="big red" id="startPhoto" aria-haspopup="dialog">
                 Mulai foto
                 <svg viewBox="0 0 24 24">
                   <path d="M4 12h16m-7-7 7 7-7 7" />
                 </svg>
               </button>
-              <button className="big" id="browse">
+              <button className="big" id="browse" aria-haspopup="dialog">
                 <svg viewBox="0 0 24 24">
                   <rect x="3" y="3" width="7" height="7" rx="1.5" />
                   <rect x="14" y="3" width="7" height="7" rx="1.5" />
@@ -112,6 +114,40 @@ export default function Booth() {
           </div>
           <div data-gallery=""></div>
         </dialog>
+        <dialog id="framePreview" aria-labelledby="framePreviewTitle">
+          <div className="row frame-preview-heading">
+            <h2 id="framePreviewTitle">Pratinjau frame</h2>
+            <button type="button" id="closeFramePreview" aria-label="Tutup pratinjau">
+              ×
+            </button>
+          </div>
+          <div id="framePreviewArt"></div>
+          <div className="frame-preview-actions">
+            <p id="framePreviewLayout"></p>
+            <button type="button" className="red" id="confirmFramePreview">
+              Pakai frame
+            </button>
+          </div>
+        </dialog>
+
+        <dialog id="photoSessionDialog" aria-labelledby="photoSessionTitle">
+          <div className="row frame-preview-heading">
+            <h2 id="photoSessionTitle">Sebelum mulai foto</h2>
+            <button type="button" id="closePhotoSession" aria-label="Tutup formulir sesi foto">×</button>
+          </div>
+          <form id="photoSession" aria-describedby="photoSessionHint">
+            <label>
+              Nama (opsional)
+              <input name="name" autoComplete="name" autoFocus minLength="2" maxLength="50" />
+            </label>
+            <label>
+              Nomor telepon (opsional)
+              <input name="phone" type="tel" autoComplete="tel" pattern="\+?[0-9]{8,15}" placeholder="Contoh 081234567890" />
+            </label>
+            <p id="photoSessionHint">Hasil foto otomatis masuk ke galeri di browser ini.</p>
+            <button type="submit" className="red">Mulai hitung mundur</button>
+          </form>
+        </dialog>
 
         <section id="booth" className="screen">
           <div className="cols" id="setup">
@@ -127,9 +163,7 @@ export default function Booth() {
                 </div>
               </div>
               <div className="row center">
-                <button className="big red" id="shoot">
-                  Mulai foto
-                </button>
+                <button type="button" className="big red" id="shoot" aria-haspopup="dialog">Mulai foto</button>
               </div>
               <p className="hint" id="shootHint"></p>
               <p id="poseHint" hidden></p>
@@ -243,10 +277,24 @@ export default function Booth() {
                   Bagikan
                 </button>
                 <button id="again">Foto baru</button>
+                <button data-go="gallery">Lihat galeri</button>
               </div>
+              <p className="hint" id="gallerySaveStatus" role="status"></p>
               <p className="hint" id="saveInfo" aria-live="polite"></p>
             </div>
           </div>
+        </section>
+
+        <section id="gallery" className="screen" aria-labelledby="galleryTitle">
+          <div className="gallery-heading">
+            <div>
+              <h2 id="galleryTitle" tabIndex="-1">Galeri foto</h2>
+              <p>Foto yang tersimpan di browser ini.</p>
+            </div>
+            <button className="red" data-go="booth">Ambil foto</button>
+          </div>
+          <p id="galleryStatus" role="status"></p>
+          <div id="pinnedPhotos" className="pinned-photos"></div>
         </section>
 
         <section id="magic" className="screen">

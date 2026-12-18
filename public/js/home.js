@@ -28,14 +28,19 @@ export async function showHome(home, date, choose) {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.id = id;
-      button.setAttribute('aria-label', 'Pakai frame ' + themeById(id).name);
+      button.setAttribute('aria-label', 'Pratinjau ' + themeById(id).name);
+      button.setAttribute('aria-haspopup', 'dialog');
       button.onclick = () => choose(id);
-      button.append(renderFrame(id, 'strip3', orders[i].map(k => photos[k]), 420, { date }));
-      if(themeById(id).locked) {
-        const tag=document.createElement('strong')
-        tag.textContent='Rp'+settings.frames[id].price.toLocaleString('id-ID')
-        tag.className='price-tag'
-        button.append(tag)
+      const print = document.createElement('span');
+      print.className = 'home-print';
+      print.append(renderFrame(id, 'strip3', orders[i].map(k => photos[k]), 420, { date }));
+      button.append(print);
+      if (themeById(id).locked) {
+        const tag = document.createElement('strong');
+        tag.textContent = 'Rp' + settings.frames[id].price.toLocaleString('id-ID');
+        tag.className = 'price-tag';
+        button.setAttribute('aria-label', 'Pratinjau ' + themeById(id).name + ', ' + tag.textContent);
+        button.append(tag);
       }
       return button;
     }));
@@ -51,7 +56,7 @@ export async function showHome(home, date, choose) {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setInterval(() => {
         if (!document.hidden && document.body.dataset.screen === 'home' &&
-            !document.querySelector('#catalog').open && !box.matches(':hover,:focus-within'))
+            !document.querySelector('dialog[open]') && !box.matches(':hover,:focus-within'))
           show((current+1) % groups);
       }, 7000);
     }

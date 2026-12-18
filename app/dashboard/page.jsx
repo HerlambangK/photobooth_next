@@ -6,13 +6,18 @@ import Dashboard from "./dashboard";
 export default async function Page() {
   const email = await admin();
   if (!email) redirect("/login");
+  const catalog = (await listFrames()).map(({ id, name, cat }) => ({
+    id,
+    name,
+    cat,
+  }));
   const payment = await qr();
   return (
     <Dashboard
       initial={await config()}
-      catalog={await listFrames()}
+      catalog={catalog}
       email={email}
-      payment={payment || null}
+      payment={payment ? { merchant: payment.merchant, image: payment.image } : null}
     />
   );
 }

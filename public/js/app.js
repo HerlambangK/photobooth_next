@@ -5,6 +5,8 @@ import { FACE_FILTERS, FaceEffects } from './face.js';
 import { showHome } from './home.js';
 import { purchase, money } from './purchase.js';
 import { DemoCam } from './demo.js';
+import { reveal } from './motion.js';
+import { pinPhoto, showGallery } from './gallery.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 // The image can finish loading before this module runs.
@@ -120,11 +122,47 @@ let studio; async function bukaStudio() { try { studio ??= await import('./studi
 function go(s) {
   if (s==='booth' && themeById(S.theme).locked) return purchase(S.theme,chooseHome);
   if (S.busy || (s === 'magic' && !flags.magic) || (s === 'studio' && !flags.studio)) return;
+  const changed = S.screen !== s;
   if (s !== 'booth') face.reset();
-  S.screen = s; document.body.dataset.screen = s; scrollTo(0, 0); $$('nav [data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === s)); if (s !== 'studio') studio?.tutup(); if (s === 'home') { stopCam(); return; } if (s === 'studio') { stopCam(); bukaStudio(); return; } $(s === 'booth' ? '#slotBooth' : '#slotMagic').append($('#stageWrap')); $('#count').textContent = ''; $('#dots').textContent = ''; if (source) ready(); sync(); }
+  S.screen = s;
+  document.body.dataset.screen = s;
+  if (changed) reveal($('#' + s), { direction: s === 'home' ? -1 : 1 });
+  scrollTo(0, 0);
+  $$('nav [data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === s));
+  if (s !== 'studio') studio?.tutup();
+  if (s !== 'booth') flushGallerySave();
+  if (s === 'home') { stopCam(); return; }
+  if (s === 'gallery') {
+    stopCam();
+    showGallery(galleryWrites);
+    return;
+  }
+  if (s === 'studio') { stopCam(); bukaStudio(); return; }
+  $(s === 'booth' ? '#slotBooth' : '#slotMagic').append($('#stageWrap'));
+  $('#count').textContent = '';
+  $('#dots').textContent = '';
+  if (source) ready();
+  sync();
+}
 $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go)); $('#camOn').onclick = startCam; $('#demoOn').onclick = startDemo;
 $('#mute').onclick = () => { S.mute = !S.mute; keep(); sync(); studio?.bisu(S.mute); };
-function step(n) { for (const k of ['setup', 'pick', 'decor']) $('#' + k).hidden = k !== n; scrollTo(0, 0); if (n === 'setup' && source) ready(); }
+const boothSteps = ['setup', 'pick', 'decor'];
+function step(n) {
+  const current = boothSteps.findIndex(id => !$('#' + id).hidden);
+  for (const id of boothSteps) $('#' + id).hidden = id !== n;
+  const next = boothSteps.indexOf(n);
+  if (S.screen === 'booth' && current !== next) {
+    reveal($('#' + n), { direction: next > current ? 1 : -1 });
+  }
+  scrollTo(0, 0);
+  if (n === 'setup' && source) ready();
+}
+
+for (const dialog of $$('dialog')) {
+  dialog.addEventListener('toggle', () => {
+    if (dialog.open) reveal(dialog, { compact: true });
+  });
+}
 
 // ---------- pilihan ----------
 function chips(box, opts, get, set) { const n = $(box); n.textContent = ''; for (const [v, label] of opts) n.append(el('button', { type: 'button', textContent: label, onclick: () => { set(v); keep(); sync(); } })); (chips.all ??= []).push(() => [...n.children].forEach((b, i) => b.setAttribute('aria-pressed', String(opts[i][0]) === String(get())))); }
@@ -180,18 +218,50 @@ function chooseHome(id) {
   setTheme(id);
   go('booth');
 }
-$('#browse').onclick = () => $('#catalog').showModal();
+const openCatalog = () => $('#catalog').showModal();
+$('#browse').onclick = openCatalog;
+$('#startPhoto').onclick = openCatalog;
 $('#dismiss').onclick = () => $('#catalog').close();
+
+const framePreview = $('#framePreview');
+function previewFrame(id, choose) {
+  const theme = themeById(id);
+  const layout = theme.cat === 'imported' ? 'solo' : S.layout;
+  const print = renderFrame(id, layout, samplePhotos(), 640, { date: S.date });
+  print.setAttribute(print.tagName === 'IMG' ? 'alt' : 'aria-label', 'Pratinjau ' + theme.name);
+  $('#framePreviewTitle').textContent = theme.name;
+  $('#framePreviewLayout').textContent = LAYOUTS[layout].name;
+  $('#framePreviewArt').replaceChildren(print);
+  const confirm = $('#confirmFramePreview');
+  confirm.textContent = theme.locked
+    ? 'Buka frame · ' + money(settings.frames[id].price)
+    : 'Pakai frame';
+  confirm.onclick = () => {
+    framePreview.close();
+    choose(id);
+  };
+  framePreview.showModal();
+}
+$('#closeFramePreview').onclick = () => framePreview.close();
+framePreview.addEventListener('close', () => {
+  if (!framePreview.open) $('#framePreviewArt').replaceChildren();
+});
 
 function drawGallery(g) {
   const catalog = g.grid.closest('#catalog');
+  const beforePhoto = catalog || g.grid.closest('#setup');
   [...g.cats.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === g.cat));
   for (const old of g.grid.children) io.unobserve(old);
   g.grid.replaceChildren();
   g.grid.scrollTop = 0;
   for (const t of enabledThemes) {
     if (g.cat !== 'semua' && t.cat !== g.cat) continue;
-    const b = el('button', { type: 'button', onclick: () => catalog ? chooseHome(t.id) : setTheme(t.id) }, el('i'), t.name);
+    const choose = catalog ? chooseHome : setTheme;
+    const b = el('button', {
+      type: 'button',
+      onclick: () => beforePhoto ? previewFrame(t.id, choose) : choose(t.id),
+    }, el('i'), t.name);
+    if (beforePhoto) b.setAttribute('aria-haspopup', 'dialog');
     const L = LAYOUTS[S.layout];
     b.firstChild.style.cssText = `display:block;width:100%;aspect-ratio:${L.W}/${L.H};max-height:210px;background:#e9f4f6;border-radius:6px`;
     if (settings.frames[t.id]?.price) b.append(el('strong',{className:'cost',textContent:t.locked?money(settings.frames[t.id].price):'Terbuka'}));
@@ -227,9 +297,28 @@ function setTheme(id, initial=false) {
 
 // ---------- sesi foto ----------
 let run = 0;
-async function shoot() {
+const sessionForm = $('#photoSession');
+const sessionDialog = $('#photoSessionDialog');
+let galleryPhoto, galleryTimer, galleryWrites = Promise.resolve();
+function preparePhoto() {
+  if ($('#shoot').disabled || sessionDialog.open) return;
   if (themeById(S.theme).locked) return purchase(S.theme,setTheme);
-  if ($('#shoot').disabled) return; S.busy = true; const me = ++run, n = slots(S.layout) + S.extra; S.shots = []; sync(); $('#cancel').hidden = false; $('#shoot').textContent = 'Senyum…'; $('#dots').replaceChildren(...Array.from({ length: n }, () => el('i')));
+  sessionDialog.showModal();
+}
+async function shoot() {
+  if ($('#shoot').disabled || !sessionDialog.open) return;
+  const { name, phone } = sessionForm.elements;
+  name.value = name.value.trim();
+  if (name.value && name.value.length < 2) {
+    name.setCustomValidity('Masukkan minimal dua karakter untuk nama.');
+    name.reportValidity();
+    return;
+  }
+  if (!sessionForm.reportValidity()) return;
+  sessionDialog.close();
+  galleryPhoto = { id: crypto.randomUUID(), name: name.value, phone: phone.value, created: Date.now(), pinned: false };
+  $('#gallerySaveStatus').textContent = '';
+  S.busy = true; const me = ++run, n = slots(S.layout) + S.extra; S.shots = []; sync(); $('#cancel').hidden = false; $('#shoot').textContent = 'Senyum…'; $('#dots').replaceChildren(...Array.from({ length: n }, () => el('i')));
   if (innerWidth < 900) $('#slotBooth').scrollIntoView({ block: 'center' });
   for (let i = 0; i < n && me === run; i++) {
     [...$('#dots').children].forEach((d, k) => d.className = k < i ? 'on' : k === i ? 'now' : ''); const clip = []; let last = 0; if (flags.live) onFrame = now => { if (now - last > 80) { last = now; clip.push(grab(400)); if (clip.length > 24) clip.shift(); } };
@@ -238,16 +327,20 @@ async function shoot() {
   }
   onFrame = null; $('#count').textContent = ''; $('#dots').textContent = ''; $('#cancel').hidden = true; $('#shoot').textContent = 'Mulai foto'; S.busy = false; sync(); if (me !== run) return; S.picked = [...Array(slots(S.layout)).keys()]; step('pick'); drawPick();
 }
-$('#shoot').onclick = shoot; $('#cancel').onclick = () => { run++; toast('Sesi foto dibatalkan'); };
+sessionForm.onsubmit = event => { event.preventDefault(); shoot(); };
+sessionForm.elements.name.oninput = event => event.target.setCustomValidity('');
+$('#shoot').onclick = preparePhoto;
+$('#closePhotoSession').onclick = () => sessionDialog.close();
+$('#cancel').onclick = () => { run++; toast('Sesi foto dibatalkan'); };
 function drawPick() {
   const n = slots(S.layout), box = $('#shots'); box.textContent = ''; S.shots.forEach((s, i) => { const at = S.picked.indexOf(i), t = el('canvas', { width: 400, height: 300 }); t.getContext('2d').drawImage(s.full, 0, 0, 400, 300); const b = el('button', { type: 'button', onclick: () => { const k = S.picked.indexOf(i); if (k >= 0) S.picked[k] = null; else { const e = S.picked.indexOf(null); if (e < 0) return toast('Lepas satu foto dulu, lalu pilih penggantinya'); S.picked[e] = i; } drawPick(); } }, t, el('b', { textContent: at >= 0 ? at + 1 : '' })); b.setAttribute('aria-pressed', at >= 0); b.setAttribute('aria-label', `Foto ${i + 1}`); box.append(b); });
   const c = S.picked.filter(v => v !== null).length; $('#pickInfo').textContent = `${c} dari ${n} terpilih. Ketuk foto untuk melepas atau memasangnya.`; $('#toDecor').disabled = c < n; const p = renderFrame(S.theme, S.layout, S.picked.map(i => i === null ? null : filtered(S.shots[i].clip.at(-1), S.filter)), 600, S), o = $('#pickPrev'); o.width = p.width; o.height = p.height; o.getContext('2d').drawImage(p, 0, 0);
 }
-$('#retake').onclick = () => step('setup'); $('#toDecor').onclick = () => { S.stickers = []; step('decor'); drawFilters(); paint(); drawStickers(); };
+$('#retake').onclick = () => step('setup'); $('#toDecor').onclick = () => { S.stickers = []; step('decor'); drawFilters(); paint(); drawStickers(); flushGallerySave(); };
 
 // ---------- menghias ----------
 const pics = () => S.picked.map(i => { const s = S.shots[i]; if (s.f !== S.filter) { s.f = S.filter; s.out = filtered(s.full, S.filter); } return s.out; });
-function paint() { const p = renderFrame(S.theme, S.layout, pics(), LAYOUTS[S.layout].W, S), o = $('#sheet'); o.width = p.width; o.height = p.height; o.getContext('2d').drawImage(p, 0, 0); $$('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.filter)); $('#stickers').style.width = $('#stickers').style.height = ''; }
+function paint() { const p = renderFrame(S.theme, S.layout, pics(), LAYOUTS[S.layout].W, S), o = $('#sheet'); o.width = p.width; o.height = p.height; o.getContext('2d').drawImage(p, 0, 0); $$('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.filter)); $('#stickers').style.width = $('#stickers').style.height = ''; queueGallerySave(); }
 function drawFilters() {
   if (!flags.color) return;
   const src = el('canvas', { width: 200, height: 150 });
@@ -261,26 +354,60 @@ function drawFilters() {
     return b;
   }));
 }
-$$('[data-tab]').forEach(b => b.onclick = () => { $$('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b)); $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab); });
-for (const k of ['caption', 'date']) { const i = $('#' + k); i.value = S[k]; let t; i.oninput = () => { S[k] = i.value; clearTimeout(t); t = setTimeout(paint, 120); }; }
+$$('[data-tab]').forEach(b => b.onclick = () => {
+  if (b.getAttribute('aria-selected') === 'true') return;
+  $$('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+  for (const pane of $$('[data-pane]')) {
+    pane.hidden = pane.dataset.pane !== b.dataset.tab;
+    if (!pane.hidden) reveal(pane, { compact: true });
+  }
+});
+for (const k of ['caption', 'date']) { const i = $('#' + k); i.value = S[k]; let t; i.oninput = () => { S[k] = i.value; queueGallerySave(); clearTimeout(t); const session = galleryPhoto; t = setTimeout(() => { if (S.screen === 'booth' && !$('#decor').hidden && galleryPhoto === session) paint(); }, 120); }; }
 const stamp = (n, px) => { const c = el('canvas', { width: px, height: px }); doodle(c.getContext('2d'), n, px / 2, px / 2, px * .8, { sticker: true, _n: Math.max(256, px) }); return c; };
 for (const n of flags.stickers ? DOODLE_NAMES : []) { if (n === 'gelembung' || n === 'rumputLaut') continue; const b = el('button', { type: 'button', onclick: () => { S.stickers.push({ n, x: .3 + Math.random() * .4, y: .25 + Math.random() * .45, s: .24, a: (Math.random() - .5) * 24 }); S.sel = S.stickers.length - 1; drawStickers(); beep(900, .07); } }, stamp(n, 120)); b.setAttribute('aria-label', 'Tempel stiker ' + n); $('#tray').append(b); }
 function drawStickers() {
+  queueGallerySave();
   const box = $('#stickers'); box.replaceChildren(...S.stickers.map((k, i) => { const d = el('div', { className: 'stk' + (S.sel === i ? ' sel' : ''), tabIndex: 0 }, stamp(k.n, 256), el('button', { className: 'del', textContent: '×', onclick: () => { S.stickers.splice(i, 1); S.sel = -1; drawStickers(); } }), el('button', { className: 'grip' })); d.setAttribute('aria-label', 'Stiker ' + k.n); d.children[1].setAttribute('aria-label', 'Hapus stiker'); d.children[2].setAttribute('aria-label', 'Putar dan ubah ukuran'); const put = () => { d.style.cssText = `left:${k.x * 100}%;top:${k.y * 100}%;width:${k.s * 100}%;--a:${k.a}deg`; }; put();
-    d.onkeydown = e => { const m = { ArrowLeft: [-.01, 0], ArrowRight: [.01, 0], ArrowUp: [0, -.006], ArrowDown: [0, .006] }[e.key]; if (m) { e.preventDefault(); k.x += m[0]; k.y += m[1]; put(); } if (e.key === 'Delete' || e.key === 'Backspace') d.children[1].click(); };
+    d.onkeydown = e => { const m = { ArrowLeft: [-.01, 0], ArrowRight: [.01, 0], ArrowUp: [0, -.006], ArrowDown: [0, .006] }[e.key]; if (m) { e.preventDefault(); k.x += m[0]; k.y += m[1]; put(); queueGallerySave(); } if (e.key === 'Delete' || e.key === 'Backspace') d.children[1].click(); };
     d.onpointerdown = e => { if (e.target.className === 'del') return; e.preventDefault(); const R = box.getBoundingClientRect(), grip = e.target.className === 'grip', sx = e.clientX, sy = e.clientY, o = { ...k }, cx = R.left + k.x * R.width, cy = R.top + k.y * R.height, r0 = Math.hypot(sx - cx, sy - cy), a0 = Math.atan2(sy - cy, sx - cx); S.sel = i; $$('.stk').forEach(q => q.classList.toggle('sel', q === d)); d.focus({ preventScroll: true }); d.setPointerCapture(e.pointerId);
-      d.onpointermove = v => { if (grip) { k.s = Math.min(.9, Math.max(.07, o.s * Math.hypot(v.clientX - cx, v.clientY - cy) / r0)); k.a = o.a + (Math.atan2(v.clientY - cy, v.clientX - cx) - a0) * 57.2958; } else { k.x = Math.min(1, Math.max(0, o.x + (v.clientX - sx) / R.width)); k.y = Math.min(1, Math.max(0, o.y + (v.clientY - sy) / R.height)); } put(); }; d.onpointerup = d.onpointercancel = () => d.onpointermove = null; }; return d; }));
+      d.onpointermove = v => { if (grip) { k.s = Math.min(.9, Math.max(.07, o.s * Math.hypot(v.clientX - cx, v.clientY - cy) / r0)); k.a = o.a + (Math.atan2(v.clientY - cy, v.clientX - cx) - a0) * 57.2958; } else { k.x = Math.min(1, Math.max(0, o.x + (v.clientX - sx) / R.width)); k.y = Math.min(1, Math.max(0, o.y + (v.clientY - sy) / R.height)); } put(); }; d.onpointerup = d.onpointercancel = () => { d.onpointermove = null; queueGallerySave(); }; }; return d; }));
 }
 $('#sheet').onpointerdown = () => { S.sel = -1; $$('.stk').forEach(q => q.classList.remove('sel')); }; $('#stickers').onpointerdown = e => { if (e.target.id === 'stickers') $('#sheet').onpointerdown(); };
 function stickersOn(x, w, h, cache = new Map()) { for (const k of S.stickers) { const px = Math.round(k.s * w), key = k.n + px; if (!cache.has(key)) cache.set(key, stamp(k.n, px)); x.save(); x.translate(k.x * w, k.y * h); x.rotate(k.a / 57.2958); x.drawImage(cache.get(key), -px / 2, -px / 2); x.restore(); } }
-const finalSheet = () => { const L = LAYOUTS[S.layout], c = renderFrame(S.theme, S.layout, pics(), L.W * (L.cols > 1 || S.layout === 'solo' ? 1.5 : 2), S); stickersOn(c.getContext('2d'), c.width, c.height); return c; };
+const finalSheet = (width) => { const L = LAYOUTS[S.layout], c = renderFrame(S.theme, S.layout, pics(), width ?? L.W * (L.cols > 1 || S.layout === 'solo' ? 1.5 : 2), S); stickersOn(c.getContext('2d'), c.width, c.height); return c; };
+function queueGallerySave() {
+  if (!galleryPhoto || $('#decor').hidden) return;
+  clearTimeout(galleryTimer);
+  galleryTimer = setTimeout(flushGallerySave, 160);
+}
+function flushGallerySave() {
+  if (!galleryTimer) return;
+  clearTimeout(galleryTimer);
+  galleryTimer = undefined;
+  const session = galleryPhoto;
+  const { id, name, phone, created } = session;
+  const status = $('#gallerySaveStatus');
+  status.textContent = 'Menyimpan ke galeri…';
+  const encoded = (async () =>
+    toBlob(finalSheet(Math.min(1000, LAYOUTS[S.layout].W)), 'image/jpeg')
+  )().catch(() => null);
+  galleryWrites = galleryWrites.then(async () => {
+    const blob = await encoded;
+    if (!blob) throw new Error('Foto galeri gagal dibuat');
+    await pinPhoto({ id, name, phone, created, blob }, session.pinned);
+    session.pinned = true;
+    if (galleryPhoto === session) status.textContent = 'Foto tersimpan di galeri.';
+  }).catch(() => {
+    if (galleryPhoto === session) status.textContent = 'Foto gagal disimpan ke galeri. Kamu masih bisa mengunduhnya.';
+  });
+}
 const fname = e => `cekrek-${S.theme}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '')}.${e}`;
 async function busy(btn, label, fn) { const t = btn.textContent; btn.disabled = true; btn.textContent = label; try { await fn(); } catch (e) { console.error(e); $('#saveInfo').textContent = 'Gagal: ' + e.message; } finally { btn.disabled = false; btn.textContent = t; } }
 $('#savePng').onclick = e => busy(e.target, 'Menyimpan…', async () => { download(await toBlob(finalSheet()), fname('png')); toast('Foto tersimpan di folder unduhan'); });
 $('#saveVid').hidden = !flags.live || !canVideo(); $('#saveVid').onclick = e => busy(e.target, 'Membuat video…', async () => { const L = LAYOUTS[S.layout], lay = renderLayers(S.theme, S.layout, L.H / L.W > 2 ? 540 : 900, S), clips = S.picked.map(i => S.shots[i].clip.map(c => filtered(c, S.filter))), cache = new Map(); const r = await liveFrame(lay, clips, (x, w, h) => stickersOn(x, w, h, cache), p => $('#saveInfo').textContent = `Merekam live frame ${Math.round(p * 100)}%`); $('#saveInfo').textContent = ''; download(r.blob, fname(r.ext)); toast('Live frame tersimpan di folder unduhan'); });
 $('#print').onclick = e => busy(e.target, 'Menyiapkan…', async () => { const u = URL.createObjectURL(await toBlob(finalSheet())), duo = S.layout.startsWith('strip'), a = $('#printArea'); a.className = duo ? 'duo' : ''; const im = Array.from({ length: duo ? 2 : 1 }, () => el('img', { src: u, alt: '' })); a.replaceChildren(...im); await Promise.all(im.map(i => i.decode())); print(); });
 $('#share').hidden = !navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }); $('#share').onclick = e => busy(e.target, 'Menyiapkan…', async () => { try { await navigator.share({ files: [new File([await toBlob(finalSheet())], fname('png'), { type: 'image/png' })] }); } catch (x) { if (x.name !== 'AbortError') throw x; } });
-$('#again').onclick = () => { S.shots = []; S.stickers = []; S.caption = $('#caption').value = ''; S.filterTouched = false; S.filter = flags.color && themeById(S.theme).mono ? 'bw' : 'asli'; step('setup'); };
+$('#again').onclick = () => { flushGallerySave(); galleryPhoto = null; sessionForm.reset(); S.shots = []; S.stickers = []; S.caption = $('#caption').value = ''; S.filterTouched = false; S.filter = flags.color && themeById(S.theme).mono ? 'bw' : 'asli'; step('setup'); };
 
 // ---------- sihir tangan ----------
 const GUIDE = { ketuk: ['👌', { jendela: 'Ketuk jempol dan telunjuk: tancapkan satu sudut. Empat titik jadi jendela, maksimal 3 jendela' }], seret: ['🤏', { jendela: 'Cubit dan tahan di sudut atau di dalam jendela: ubah bentuk atau geser' }], buka: ['🖐', { partikel: 'Telapak terbuka: bentuk mengembang di atas tangan', mochi: 'Telapak terbuka: teman duduk di tanganmu', jari: 'Angkat jari: permen muncul satu per satu', bingkai: 'Dua telapak terbuka: tabung segi lima, tiap sisi filternya beda', kosmos: 'Telapak terbuka: galaksi berputar' }], kepal: ['✊', { partikel: 'Kepal lalu buka: menyusut, kemudian meledak', mochi: 'Kepal lalu buka: sembunyi, kemudian ciluk ba', jari: 'Kepal: semua permen sembunyi', bingkai: 'Dua kepalan: tutup bingkai', jendela: 'Kepal 1 detik: tutup semua jendela', kosmos: 'Kepal: hati yang berdetak' }], peace: ['✌️', { partikel: 'Peace: ganti bentuk', mochi: 'Peace: ganti teman', jari: 'Peace: taburan bintang', jendela: 'Peace: ganti filter jendela terakhir', kosmos: 'Peace: tulisanmu dari partikel' }], cubit: ['👌', { bingkai: 'Tempelkan jempol dan telunjuk: ganti filter', mochi: 'Cubit: gepengkan temanmu', kosmos: 'Oke: bintang' }], tunjuk: ['☝️', { partikel: 'Menunjuk: aduk partikelnya', kosmos: 'Satu telunjuk: Saturnus berputar di ujung jari' }], saranghae: ['🫰', { partikel: 'Finger heart: hati beterbangan', mochi: 'Finger heart: temanmu melompat senang', jari: 'Finger heart: hati beterbangan', kosmos: 'Finger heart: bunga' }], metal: ['🤘', { partikel: 'Rock: bunga bermekaran', mochi: 'Rock: bunga bermekaran', jari: 'Rock: bunga bermekaran', kosmos: 'Rock: kupu-kupu' }], dua: ['🙌', { partikel: 'Dua tangan: perbesar dan putar', mochi: 'Dua tangan: dua teman, dekatkan supaya berpelukan', jari: 'Dua tangan: kalung manik', bingkai: 'Dua tangan, jempol dan telunjuk terbuka: bingkai muncul di antaranya', kosmos: 'Dua tangan: perbesar dan miringkan' }], jentik: ['🫰', { bingkai: 'Jentikkan jari: filter hilang, jentikkan lagi: muncul' }], hatibesar: ['🫶', { partikel: 'Hati dua tangan: hati raksasa', mochi: 'Hati dua tangan: hati raksasa', jari: 'Hati dua tangan: hati raksasa' }] };
@@ -309,7 +436,7 @@ stage.addEventListener('pointermove', e => { if (magic?.mode === 'jendela') magi
 for (const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, e => magic?.jendela.lepas('klik' + e.pointerId));
 stage.addEventListener('pointermove', e => { if (source !== 'demo') return; const r = stage.getBoundingClientRect(); demo.x = (e.clientX - r.left) / r.width * 4 / 3; demo.y = (e.clientY - r.top) / r.height; });
 for (const [k, e] of [['bingkai', '🖼️'], ['tabung', '🙌'], ['buka', '🖐'], ['tunjuk', '☝️'], ['kepal', '✊'], ['peace', '✌️'], ['cubit', '👌'], ['saranghae', '🫰'], ['metal', '🤘'], ['hatibesar', '🫶']]) { const b = el('button', { type: 'button', textContent: e, onclick: () => demo.pose = k }); b.setAttribute('aria-label', NAMES[k]); $('#poses').append(b); } $('#poses').append(el('button', { type: 'button', textContent: 'Dua tangan', onclick: e => { demo.two = !demo.two; e.target.setAttribute('aria-pressed', demo.two); } }));
-addEventListener('keydown', e => { if (e.target.closest('input,button,.stk')) return; if (e.code === 'Space' && source) { if (S.screen === 'booth' && !$('#setup').hidden) { e.preventDefault(); shoot(); } if (S.screen === 'magic') { e.preventDefault(); $('#snap').click(); } } if (e.key === 'Escape' && S.busy) $('#cancel').click(); });
+addEventListener('keydown', e => { if (e.target.closest('input,button,.stk,dialog')) return; if (e.code === 'Space' && source) { if (S.screen === 'booth' && !$('#setup').hidden) { e.preventDefault(); preparePhoto(); } if (S.screen === 'magic') { e.preventDefault(); $('#snap').click(); } } if (e.key === 'Escape' && S.busy) $('#cancel').click(); });
 addEventListener('pagehide', stopCam);
 
 const panel=$('#setup .panel')
@@ -337,7 +464,7 @@ setTheme(S.theme,true);
 go('home');
 await fontsReady();
 drawGalleries();
-showHome(settings.home, today, chooseHome);
+showHome(settings.home, today, id => previewFrame(id, chooseHome));
 let pending;
 try { pending=localStorage.getItem('ihc.order.frame'); } catch { /* Free frames also work in private mode. */ }
 if (pending && pending.split(',').every(k=>settings.enabled.includes(k)&&themeById(k).locked)) purchase(pending,chooseHome);
